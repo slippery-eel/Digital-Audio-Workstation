@@ -1,137 +1,140 @@
-# DAW — Version Roadmap
+# DAW — Roadmap
 
-Each version adds one feature. Every version is playable and complete before the next begins.
+A browser-based experimental synthesizer piano roll. No build step, no dependencies — open `index.html` and play.
 
----
-
-## v1.0 — Piano Roll MVP ✅
-Canvas-based piano roll (C2–B5, 48 rows × 16th-note grid). Click to place/remove notes. Click-drag right to extend note duration. Sine wave playback via Web Audio lookahead scheduler. BPM slider, bars selector, loop toggle, clear button. Dark theme. Piano key column previews notes on click.
+**Design principles:** Every version ships playable and complete. Effects are per-track. The FX strip is the sound-shaping surface. The transport bar is playback-only.
 
 ---
 
-## v1.1 — Waveform Selector ✅
-Add a waveform button group in the transport bar: **Sine / Square / Triangle / Saw**. The selected waveform is used for all new note playback. Reuse `oscillator()` waveform logic from `../Vocoder/index.html`.
+## Completed
+
+### Foundation (v1–v3)
+- **v1.0** Piano roll MVP — canvas grid, click to place/remove notes, Web Audio lookahead scheduler, BPM/bars/loop/zoom controls ✅
+- **v1.1** Waveform selector (Sine/Square/Triangle/Saw) ✅
+- **v1.2** ADSR envelope ✅
+- **v1.3** Grid resolution (1/4–1/32) + horizontal zoom ✅
+- **v2.0** 3-track layout — independent canvases, mute/solo/volume per track ✅
+- **v2.1** Note velocity — drag vertically to set, fill-level visualization ✅
+- **v3.x** Per-track FX strip — EQ (bass/treble), Grit (distortion), Delay, Reverb; collapsible FX panel ✅
+
+### Synthesis Expansion (v4–v6)
+- **v4.0** WAV export (OfflineAudioContext render) ✅
+- **v4.0** Track management — dynamic add/remove (1–3 tracks), per-track waveform + ADSR, clean transport bar ✅
+- **v4.1** Noise instruments — White, Pink, Brown (gated per note via ADSR) ✅
+- **v4.2** Pad instrument — 5 detuned saws, stereo spread, lush chords ✅
+- **v5.0** Sub Bass — per-track sine sub-oscillator, −1/−2 octave, lowpass @ 130Hz ✅
+- **v5.1** Vibrato — per-note LFO on oscillator detune ✅
+- **v5.2** Tremolo — DC-biased LFO on amplitude ✅
+- **v6.0** Chorus — continuous LFO-modulated delay in the FX chain ✅
+
+### Workflow & UX Polish
+- **v7.1** Track clipboard — Dupe (clone track), Copy/Paste notes, toast feedback ✅
+- **UX Polish** Spelled-out labels, CSS row tooltips, track head hover, note cursor, piano key highlight, pinned ruler (scroll-synced per track), system font, BPM slider widened ✅
+- **UX Polish (session 2)** FX bar responsive redesign — two-section flex-wrap layout (Synthesis row + FX Chain row), no horizontal scrollbar, scales to any screen width ✅
+- **UX Polish (session 2)** FX button gold color, first in M/S/FX row, track-head click anywhere to toggle FX panel ✅
+- **UX Polish (session 2)** Preset bar hidden until FX panel is opened; appears/disappears in sync with FX strip ✅
+- **UX Polish (session 2)** Default text and border colors brightened ~20% for improved legibility ✅
+- **UX Polish (session 2)** FX row bottom padding for breathing room ✅
 
 ---
 
-## v1.2 — ADSR Envelope ✅
-Add Attack, Decay, Sustain, Release sliders in the transport bar (or a collapsible panel). Apply to each note's `GainNode` automation. Default: A=5ms, D=80ms, S=0.7, R=60ms.
+## Phase 6 — Character Effects
+*Theme: Complete the FX strip with three "colour" effects that define sonic personality. These sit after Grit in the chain and give each track a distinct tonal identity.*
+
+### v6.1 — Telephone Filter ✅
+A tight bandpass (300–3400 Hz) that makes anything sound like it's coming through a phone, walkie-talkie, or old radio. Two cascaded `BiquadFilterNode`s (highpass 300 Hz + lowpass 3400 Hz) with dry/wet mix.
+- **Controls:** Mix (0–100%)
+- **Chain position:** After Grit, before Delay
+
+### v6.2 — Ring Modulator ✅
+Multiplies the signal by a sine wave, creating metallic sidebands, robotic tones, or dissonant harmonic textures depending on the carrier frequency. A `GainNode` with an `OscillatorNode` driving its gain parameter.
+- **Controls:** Frequency (0–2000 Hz), Mix (0–100%)
+- **Chain position:** After Telephone
+- **Complexity:** Low
+
+### v6.3 — Bitcrusher ✅
+Quantises to a lower bit depth for retro digital crunch. Implemented as a `WaveShaperNode` with a stepped curve. Port `applyStatic()` bit-depth quantiser from `../voice-mod/index.html`.
+- **Controls:** Bits (4–16), Mix (0–100%)
+- **Chain position:** After Ring Mod
+- **Complexity:** Low–Medium
 
 ---
 
-## v1.3 — Grid Resolution + Zoom ✅
-Add a resolution selector: **1/4 / 1/8 / 1/16 / 1/32** note grid (changes `COL_W` and `CELL_BEATS`). Add a horizontal zoom slider that scales `COL_W` without changing the musical grid.
+## Phase 7 — Workflow & Session
+*Theme: Make sessions persistent. Casual users lose work because nothing is saved — fix that before adding more features.*
+
+### v7.0 — Instrument Presets ✅
+Per-track save/load of the full Synth + FX settings into named presets stored in `localStorage`. Ships with 5 built-ins: **Clean Sine**, **Warm Pad**, **Punchy Sub**, **Lo-Fi Noise**, **Tape Bell**.
+- **UI:** A row of preset chips above the FX strip; click to load, save over with long-press
+- **Complexity:** Medium
+
+### v7.2 — Session Save & Load
+Auto-saves the full session (all tracks, notes, settings) to `localStorage` on every note edit. A **Load** button in the transport opens a 3-slot picker. Restores the complete state.
+- **Format:** JSON — `state.tracks` serialised verbatim
+- **Complexity:** Low–Medium
 
 ---
 
-## v2.0 — Multiple Tracks ✅
-Stack 3 independent tracks, each with its own piano roll canvas, mute button, solo button, and volume knob. Tracks play simultaneously. Transport Play/Stop controls all tracks in sync.
+## Phase 8 — Extended Synthesis
+*Theme: Expand the tonal palette with a new instrument class, harmonic layering, and timbral shaping.*
+
+### v8.0 — Track Transpose
+A ±12 semitone pitch offset per track applied at note-fire time (`midiToHz(note.pitch + track.transpose)`). Instantly enables harmony — duplicate Track 1 to Track 2, transpose +3 for thirds or +7 for fifths.
+- **UI:** Compact `±0` control in the track header (click +/− or scroll)
+- **Complexity:** Very Low
+
+### v8.1 — Vocoder Instrument
+A new instrument type **Voc** in the wave-button grid. The user supplies a modulator audio file (speech, voice, percussion). The track's synthesized signal is used as the carrier. Port `runVocoder()`, `buildFilterBank()`, `hilbertEnvelope()`, and `extractEnvelope()` from `../Vocoder/index.html`. Rendered offline per note and cached as an `AudioBuffer`.
+- **Controls:** Bands (4–32), Contrast, Carrier waveform
+- **Reuse:** `encodeWAV`, `decodeAndResample`, `buildFilterBank` from `../Vocoder/index.html`
+- **Complexity:** High
+
+### v8.2 — Second Oscillator Layer
+A second oscillator per note, independently tunable (±24 semitones) and blendable with the main oscillator. Turns any single waveform into a two-voice synth — octave doublings, parallel fifths, or dissonant intervals baked into each note.
+- **Controls:** Waveform (Sin/Sqr/Tri/Saw), Tuning (±24 semitones), Mix (0–100%)
+- **State:** `track.osc2 = { waveform: 'sine', semitones: 0, amount: 0 }`
+- **Complexity:** Medium
+
+### v8.3 — Formant Shift
+Changes the resonant character of tones without altering pitch — makes a sine sound giant and bassy (0.5×) or thin and bright (2.0×). Port `formantShift()` from `../voice-mod/index.html`.
+- **Controls:** Factor (0.5×–2.0×), Mix
+- **Complexity:** Medium
 
 ---
 
-## v2.1 — Note Velocity ✅
-Click-drag **vertically** on a placed note to set its velocity (0–127). Notes rendered with opacity proportional to velocity. `fireNote()` scales gain by velocity.
+## Phase 9 — Audio Integration
+*Theme: Bring the outside world in. These versions turn the DAW from a pure synth into a sampler/recorder.*
+
+### v9.0 — Audio Sample Instrument
+A new instrument type **Smp**. Drop a `.wav` or `.mp3` onto the track header (or use a file picker). The file is decoded into an `AudioBuffer`. Notes play back the sample pitched to the MIDI note via `AudioBufferSourceNode.playbackRate`. Middle C = original pitch.
+- **UI:** Drag-and-drop onto track head; filename chip appears in place of waveform grid
+- **Reuse:** `decodeAndResample()` from `../Vocoder/index.html`; `AudioBufferSourceNode` loop pattern from noise instruments
+- **Complexity:** Medium
+
+### v9.1 — Microphone Recording
+A **Rec** button in the transport. Records from the microphone for one full loop pass. The captured clip becomes a Sample instrument on the active track. Subsequent notes play it pitched.
+- **UI:** Rec arms/triggers; countdown shows pattern length; waveform thumbnail in track head
+- **Reuse:** `getUserMedia` pattern from `../Vocoder/index.html`
+- **Complexity:** Medium–High
 
 ---
 
-## v3.0 — Reverb Effect ✅
-Per-track reverb toggle. Uses `ConvolverNode` with a procedurally generated impulse response (port `createReverbIR()` from `../Noise/app.js`). Controls: Mix (0–100%), Room size (small/medium/large), Decay.
+## Phase 10 — Experimental & Sharing
 
----
+### v10.0 — URL-Shareable Patterns
+Encodes the session as base64 JSON in the URL fragment (`#state=…`). Visiting the URL restores the session. Share a patch or short piece with a link.
+- **Complexity:** Low
 
-## v3.1 — Echo / Delay Effect ✅ *(implemented with v3 redesign)*
-Per-track delay using `DelayNode` + feedback `GainNode` + dry/wet blend `GainNode`s. Controls: Delay time (ms), Feedback (0–90%), Mix. Port the concept from `echoDelay()` in `../voice-mod/index.html`.
-
----
-
-## v3.2 — EQ (Bass + Treble) ✅ *(implemented with v3 redesign)*
-Per-track `BiquadFilterNode` pair: low-shelf + high-shelf. Bass ±12 dB, Treble ±12 dB. Port `lowShelfBiquad()` / `highShelfBiquad()` coefficient formulas from `../Vocoder/index.html` as a reference for the filter parameters.
-
----
-
-## v3.3 — Distortion / Grit ✅ *(implemented with v3 redesign)*
-Per-track `WaveShaperNode` with a tanh-based curve. Port the grit curve generation from `applyGrit()` in `../Noise/app.js`. Control: Grit amount (0–1).
-
----
-
-## v3 UI Redesign ✅
-Track header compacted to name + [M][S][FX] + Vol only. All four effects (EQ, Grit, Delay, Reverb) moved into a collapsible **FX strip** below each track's piano roll, opened/closed with the [FX] button. Effects sit in a horizontal row of blocks. Full signal chain: `fxIn → EQ → Grit → Delay → Reverb → trackGain → master`.
-
----
-
-## v4.0 — WAV Export ✅ *(implemented early)*
-"Export WAV" button in the transport. Uses `OfflineAudioContext` to render the full pattern at 44100 Hz. Reconstructs all tracks and effects offline. Encodes to 16-bit PCM WAV using `encodeWAV()` ported from `../Vocoder/index.html`. Download as `daw-export.wav`.
-
----
-
-## v4.1 — Noise Instrument
-Per-track instrument type selector. Add "Noise" type: white / pink / brown noise burst shaped by a lowpass filter whose cutoff maps to the note's MIDI pitch. Port the `NoiseProcessor` AudioWorklet class from `../Noise/app.js` (with ScriptProcessor fallback). Good for drum-like rhythmic textures.
-
----
-
-## v4.2 — Pad / Drone Instrument
-Add "Pad" instrument type: 5 detuned sawtooth oscillators panned ±36%, ±18%, 0% (from the pad mode in `../Noise/app.js`). Controls: Detune width (cents), mix gain. Long sustain. Good for ambient layers.
-
----
-
-## v5.0 — Sub Bass Toggle
-Per-track sub-oscillator: sine wave one or two octaves below the note pitch, mixed at adjustable amount. Port the sub-oscillator + 130 Hz lowpass pattern from `../Noise/app.js`. Controls: Sub amount (0–100%), Octave (−1 / −2).
-
----
-
-## v5.1 — Vibrato
-Per-track vibrato: `OscillatorNode` LFO connected to the `detune` AudioParam of each source oscillator. Controls: Rate (0.1–10 Hz), Depth (0–100 cents). Port from Noise project's `vibratoLfo` pattern.
-
----
-
-## v5.2 — Tremolo
-Per-track tremolo: `OscillatorNode` LFO → `GainNode.gain`, biased so gain stays positive. Controls: Rate (0.1–20 Hz), Depth (0–100%). Port from Noise project's `tremoloLfo + tremoloBias` pattern.
-
----
-
-## v6.0 — Chorus Effect
-Per-track chorus: LFO-modulated delay line. Port `applyChorus()` concept from `../voice-mod/index.html` as real-time Web Audio nodes (`DelayNode` + `OscillatorNode` modulating delay time). Controls: Rate, Depth, Mix.
-
----
-
-## v6.1 — Telephone Filter
-Per-track telephone filter: 4th-order bandpass 300–3400 Hz. Port `applyTelephone()` from `../voice-mod/index.html`, implemented as two cascaded `BiquadFilterNode`s in the Web Audio graph. Mix control (0–100%).
-
----
-
-## v7.0 — Instrument Presets
-Save and load instrument+effects settings per track as named presets. Stored in `localStorage`. UI: preset name chips (matching voice-mod's chip style). Ships with 5 built-in presets: Clean Sine, Warm Pad, Sub Bass, Lo-Fi Bell, Noise Snap.
-
----
-
-## v7.1 — Pattern Clipboard
-Click-drag to select a rectangular region of notes (highlight overlay). Keyboard shortcuts: **Ctrl+C** copy, **Ctrl+V** paste (click to set paste position), **Delete** remove selected. Visual selection box drawn on canvas.
-
----
-
-## v8.0 — Vocoder Instrument
-New instrument type: "Vocoder". Upload an audio file as the modulator for a track. The track's synth output feeds the vocoder as the carrier. Port `runVocoder()`, `buildFilterBank()`, `hilbertEnvelope()`, and `extractEnvelope()` from `../Vocoder/index.html`. Processed offline per note via `OfflineAudioContext`; output cached as an `AudioBuffer` and played back via `AudioBufferSourceNode`. Controls: Bands, Attack, Release, Contrast.
-
----
-
-## v8.1 — Formant Shift Effect
-Per-track formant shift (vocal-tract resonance). Port `formantShift()` from `../voice-mod/index.html`. Factor control: 0.5× (giant) → 2.0× (chipmunk). Applied during offline export.
-
----
-
-## v9.0 — Microphone Recording into Track
-Record from microphone directly into a track's timeline. Uses `getUserMedia` + `MediaRecorder` (pattern from `../Vocoder/index.html`). Recorded audio appears as a waveform clip in the piano roll. Playback via `AudioBufferSourceNode` at the recorded position.
-
----
-
-## v9.1 — Noise Generator Track (from Noise project)
-A special track type that mirrors the Noise & Drone project's full synthesis engine (noise/sine/pad modes with texture, darkness, movement, grit, space, drift, age controls). The track outputs a continuous generated sound that runs for the full pattern duration. Useful for ambient beds and drone layers.
+### v10.1 — Ambient Track Mode
+A special track type **Amb** whose output runs for the full pattern duration regardless of note placement. Surfaces the Noise & Drone synthesis engine (texture, darkness, movement, grit, space, drift, age) as a persistent background layer.
+- **Reuse:** All DSP from `../Noise/app.js`
+- **Complexity:** High
 
 ---
 
 ## Future Ideas
-- URL-shareable patterns (base64 state in fragment)
-- MIDI import/export
-- Multiple patterns + arrangement view
-- Mixer view with per-track EQ visualization
-- Real-time AudioWorklet synthesis per note (lower latency than OscillatorNode scheduling)
+- MIDI file import/export
+- Multiple patterns + linear arrangement view
+- Per-track EQ spectrum visualiser
+- Stereo panning per track
+- Master bus controls (output level, soft limiter)

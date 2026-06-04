@@ -8,11 +8,11 @@
 :root {
   --bg:         #080b12;
   --surface:    #0f1520;
-  --border:     #1a2535;
+  --border:     #243344;
   --accent:     #00e5ff;
   --accent-dim: rgba(0,229,255,0.14);
   --text:       #c8d8e8;
-  --muted:      #4a6075;
+  --muted:      #5c7690;
   --radius:     7px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,20 +67,43 @@ select {
 select:focus { outline: 1px solid var(--accent); }
 
 .bpm-val { color: var(--accent); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 30px; }
+#bpmSlider { width: 120px; }
 
-.adsr-group { align-items: flex-start; flex-direction: column; gap: 2px; }
-.adsr-row   { display: flex; align-items: center; gap: 5px; }
-.adsr-lbl   { color: var(--muted); font-size: 10px; font-weight: 700;
-  letter-spacing: 0.04em; width: 10px; text-align: right; }
-.adsr-slider { width: 72px; }
-.adsr-val   { color: var(--accent); font-size: 10px; font-variant-numeric: tabular-nums;
-  min-width: 36px; }
+.wave-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.wave-btns .tbtn { padding: 3px 0; font-size: 10px; text-align: center; min-width: 0; }
 
 /* ── Tracks ── */
 .tracks-container {
   flex: 1; overflow-y: auto; overflow-x: hidden;
   display: flex; flex-direction: column;
 }
+.add-track-bar {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  padding: 6px 0; border-top: 1px solid var(--border); background: var(--surface);
+}
+.add-track-btn {
+  padding: 4px 18px; font-size: 12px; border-radius: var(--radius);
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); cursor: pointer; font-family: inherit;
+  letter-spacing: 0.05em; transition: all .15s;
+}
+.add-track-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.add-track-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+#toast {
+  position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(12px);
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  padding: 7px 18px; border-radius: var(--radius); font-size: 12px;
+  pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s;
+  z-index: 999; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.track-remove-btn {
+  padding: 1px 6px; font-size: 13px; border-radius: 4px;
+  background: transparent; border: 1px solid rgba(200,216,232,0.15);
+  color: #7a8fa5; cursor: pointer; font-family: inherit; line-height: 1; transition: all .15s;
+}
+.track-remove-btn:hover:not(:disabled) { border-color: rgba(255,80,80,.6); color: #ff5050; background: rgba(255,80,80,.1); }
+.track-remove-btn:disabled { opacity: 0.2; cursor: not-allowed; }
 
 .track-row {
   display: flex; flex-direction: column; flex-shrink: 0;
@@ -89,15 +112,16 @@ select:focus { outline: 1px solid var(--accent); }
 .track-main { display: flex; flex-direction: row; }
 
 .track-head {
-  width: 164px; flex-shrink: 0;
+  width: 188px; flex-shrink: 0;
   background: var(--surface);
   border-right: 2px solid var(--border);
-  padding: 8px 10px;
-  display: flex; flex-direction: column; gap: 7px;
+  padding: 10px 13px;
+  display: flex; flex-direction: column; gap: 10px;
   cursor: pointer; user-select: none;
   transition: border-right-color .15s;
 }
 .track-row.active .track-head { border-right-color: var(--track-color, var(--accent)); }
+.track-head:hover { background: #131e2e; }
 
 .track-name {
   font-size: 12px; font-weight: 600; color: var(--text);
@@ -116,32 +140,56 @@ select:focus { outline: 1px solid var(--accent); }
 .tbtn.soloed { border-color: rgba(255,200,0,.5); color: #ffc800; background: rgba(255,200,0,.1); }
 
 .track-vol-row { display: flex; align-items: center; gap: 5px; }
-.track-vol-row input[type="range"] { width: 76px; }
+.track-vol-row input[type="range"] { width: 92px; }
 .vol-val { color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; min-width: 28px; }
 /* ── FX strip ── */
 .fx-strip {
-  display: none; flex-direction: row;
+  display: none; flex-direction: column;
   background: #060910; border-top: 1px solid var(--border);
-  overflow-x: auto; flex-shrink: 0;
+  flex-shrink: 0;
 }
 .fx-strip.open { display: flex; }
+.fx-section { display: flex; flex-direction: row; flex-wrap: wrap; }
+.fx-section + .fx-section { border-top: 1px solid var(--border); }
 .fx-block {
-  padding: 8px 14px; border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 5px; min-width: 148px;
+  padding: 6px 10px; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 4px; min-width: 130px;
 }
 .fx-block-name {
   font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--accent); margin-bottom: 1px;
 }
-.fx-row { display: flex; align-items: center; gap: 6px; }
+.fx-row { display: flex; align-items: center; gap: 6px; position: relative; padding-bottom: 2px; }
 .fx-lbl { color: var(--muted); font-size: 10px; font-weight: 500; min-width: 38px; }
-.fx-row input[type="range"] { width: 68px; }
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 5px); left: 0;
+  background: #1a2d48; color: var(--text);
+  border: 1px solid #2a4060; border-radius: 5px;
+  font-size: 10px; font-family: inherit; font-weight: 400;
+  padding: 4px 9px; white-space: nowrap;
+  pointer-events: none; z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+.fx-row input[type="range"] { width: 60px; }
 .fx-val { color: var(--muted); font-size: 10px; min-width: 34px;
   font-variant-numeric: tabular-nums; }
+.preset-bar { display: flex; align-items: center; gap: 6px; padding: 4px 10px; flex-wrap: wrap; background: #060910; border-top: 1px solid var(--border); }
+.preset-bar-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; margin-right: 2px; }
+.preset-chip { font-size: 10px; padding: 2px 10px; }
+.preset-chip.flash { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,.12); transition: none; }
+.tbtn.fx-btn { border-color: rgba(255,200,80,.45); color: #c8922a; }
+.tbtn.fx-btn:hover { border-color: #ffc850; color: #ffc850; background: rgba(255,200,80,.08); }
+.tbtn.fx-btn.active { border-color: #ffc850; color: #ffc850; background: rgba(255,200,80,.15); box-shadow: 0 0 8px rgba(255,200,80,.25); }
 
+.track-content { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.ruler-wrap { overflow: hidden; flex-shrink: 0; height: 26px; }
+canvas.ruler-canvas { display: block; }
 .roll-wrap {
-  flex: 1; overflow: auto;
-  height: 208px; /* updated dynamically by rowH */
+  overflow: auto;
+  height: 208px;
+  flex-shrink: 0;
 }
 
 canvas.roll { display: block; cursor: crosshair; }
@@ -210,37 +258,6 @@ canvas.roll { display: block; cursor: crosshair; }
   </div>
   <div class="tdiv"></div>
   <div class="tgroup">
-    <span class="tlabel">Wave</span>
-    <button class="wave-btn active" data-wave="sine">Sine</button>
-    <button class="wave-btn" data-wave="square">Square</button>
-    <button class="wave-btn" data-wave="triangle">Tri</button>
-    <button class="wave-btn" data-wave="sawtooth">Saw</button>
-  </div>
-  <div class="tdiv"></div>
-  <div class="tgroup adsr-group">
-    <div class="adsr-row">
-      <span class="adsr-lbl">A</span>
-      <input type="range" id="attack"  class="adsr-slider" min="1"  max="500"  step="1"    value="5">
-      <span class="adsr-val" id="attack-val">5ms</span>
-    </div>
-    <div class="adsr-row">
-      <span class="adsr-lbl">D</span>
-      <input type="range" id="decay"   class="adsr-slider" min="10" max="1000" step="5"    value="80">
-      <span class="adsr-val" id="decay-val">80ms</span>
-    </div>
-    <div class="adsr-row">
-      <span class="adsr-lbl">S</span>
-      <input type="range" id="sustain" class="adsr-slider" min="0"  max="1"    step="0.01" value="0.7">
-      <span class="adsr-val" id="sustain-val">0.70</span>
-    </div>
-    <div class="adsr-row">
-      <span class="adsr-lbl">R</span>
-      <input type="range" id="release" class="adsr-slider" min="10" max="2000" step="5"    value="60">
-      <span class="adsr-val" id="release-val">60ms</span>
-    </div>
-  </div>
-  <div class="tdiv"></div>
-  <div class="tgroup">
     <button id="loopBtn" class="active">⟳ Loop</button>
   </div>
   <div class="tdiv"></div>
@@ -254,6 +271,9 @@ canvas.roll { display: block; cursor: crosshair; }
 </div>
 
 <div class="tracks-container" id="tracks-container"></div>
+<div class="add-track-bar">
+  <button class="add-track-btn" id="addTrackBtn">+ Add Track</button>
+</div>
 
 <script>
 'use strict';
@@ -268,34 +288,86 @@ const PITCH_LO   = 36;  // C2
 const NUM_ROWS   = PITCH_HI - PITCH_LO + 1;
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
 
-const NUM_TRACKS    = 3;
+const MAX_TRACKS    = 3;
+const MIN_TRACKS    = 1;
 const TRACK_NAMES   = ['Track 1', 'Track 2', 'Track 3'];
 const TRACK_COLORS  = ['#00e5ff', '#ff6b6b', '#69ff94'];
 
+// ── Presets ───────────────────────────────────────────────────────────────────
+const BUILT_IN_PRESETS = [
+  { name: 'Clean Sine',
+    waveform: 'sine', attack: 5, decay: 80, sustain: 0.7, release: 60, volume: 1.0,
+    sub: {amount:0,octave:1}, vibrato:{rate:5,depth:0}, tremolo:{rate:4,depth:0},
+    chorus:{rate:1,depth:0.5,mix:0}, telephone:{mix:0}, ringmod:{freq:440,mix:0},
+    bitcrusher:{bits:16,mix:0}, eq:{bass:0,treble:0}, grit:{amount:0},
+    delay:{mix:0,time:250,feedback:0.35}, reverb:{mix:0,roomSize:0.5,decay:0.5} },
+  { name: 'Warm Pad',
+    waveform: 'pad', attack: 200, decay: 300, sustain: 0.8, release: 400, volume: 1.0,
+    sub: {amount:0,octave:1}, vibrato:{rate:4,depth:0.15}, tremolo:{rate:4,depth:0},
+    chorus:{rate:0.8,depth:0.6,mix:0.35}, telephone:{mix:0}, ringmod:{freq:440,mix:0},
+    bitcrusher:{bits:16,mix:0}, eq:{bass:0.1,treble:-0.1}, grit:{amount:0},
+    delay:{mix:0,time:250,feedback:0.35}, reverb:{mix:0.25,roomSize:0.7,decay:0.6} },
+  { name: 'Punchy Sub',
+    waveform: 'sawtooth', attack: 5, decay: 120, sustain: 0.6, release: 80, volume: 1.0,
+    sub: {amount:0.7,octave:1}, vibrato:{rate:5,depth:0}, tremolo:{rate:4,depth:0},
+    chorus:{rate:1,depth:0.5,mix:0}, telephone:{mix:0}, ringmod:{freq:440,mix:0},
+    bitcrusher:{bits:16,mix:0}, eq:{bass:0.4,treble:-0.3}, grit:{amount:0.15},
+    delay:{mix:0,time:250,feedback:0.35}, reverb:{mix:0,roomSize:0.5,decay:0.5} },
+  { name: 'Lo-Fi Noise',
+    waveform: 'noise-brown', attack: 5, decay: 200, sustain: 0.5, release: 100, volume: 0.4,
+    sub: {amount:0,octave:1}, vibrato:{rate:5,depth:0}, tremolo:{rate:4,depth:0},
+    chorus:{rate:1,depth:0.5,mix:0}, telephone:{mix:0.4}, ringmod:{freq:440,mix:0},
+    bitcrusher:{bits:8,mix:0.8}, eq:{bass:0,treble:0}, grit:{amount:0.3},
+    delay:{mix:0,time:250,feedback:0.35}, reverb:{mix:0.1,roomSize:0.3,decay:0.4} },
+  { name: 'Tape Bell',
+    waveform: 'sine', attack: 5, decay: 500, sustain: 0.3, release: 300, volume: 1.0,
+    sub: {amount:0,octave:1}, vibrato:{rate:5,depth:0.08}, tremolo:{rate:4,depth:0},
+    chorus:{rate:1,depth:0.5,mix:0}, telephone:{mix:0}, ringmod:{freq:440,mix:0},
+    bitcrusher:{bits:16,mix:0}, eq:{bass:-0.1,treble:0.2}, grit:{amount:0},
+    delay:{mix:0,time:250,feedback:0.35}, reverb:{mix:0.3,roomSize:0.5,decay:0.6} },
+];
+function getPresets() {
+  try {
+    const stored = JSON.parse(localStorage.getItem('daw-presets'));
+    if (Array.isArray(stored) && stored.length === 5) return stored;
+  } catch {}
+  return BUILT_IN_PRESETS.map(p => ({ ...p }));
+}
+function savePresets(presets) { localStorage.setItem('daw-presets', JSON.stringify(presets)); }
+
 // ── State ─────────────────────────────────────────────────────────────────────
+function makeTrack(i) {
+  return {
+    name:     TRACK_NAMES[i],
+    notes:    [],
+    mute:     false, solo: false, volume: 1.0, rowH: 18,
+    waveform: 'sine',
+    attack:   5,
+    decay:    80,
+    sustain:  0.7,
+    release:  60,
+    sub:      { amount: 0, octave: 1 },
+    vibrato:  { rate: 5, depth: 0 },
+    tremolo:  { rate: 4, depth: 0 },
+    chorus:   { rate: 1.0, depth: 0.5, mix: 0 },
+    telephone: { mix: 0 },
+    ringmod:   { freq: 440, mix: 0 },
+    bitcrusher: { bits: 16, mix: 0 },
+    eq:       { bass: 0, treble: 0 },
+    grit:     { amount: 0 },
+    delay:    { mix: 0, time: 250, feedback: 0.35 },
+    reverb:   { mix: 0, roomSize: 0.5, decay: 0.5 },
+  };
+}
+
 const state = {
-  tracks: Array.from({ length: NUM_TRACKS }, (_, i) => ({
-    name:   TRACK_NAMES[i],
-    notes:  [],
-    mute:   false,
-    solo:   false,
-    volume: 1.0,
-    rowH:   18,
-    eq:     { bass: 0, treble: 0 },
-    grit:   { amount: 0 },
-    delay:  { mix: 0, time: 250, feedback: 0.35 },
-    reverb: { mix: 0, roomSize: 0.5, decay: 0.5 },
-  })),
+  tracks: Array.from({ length: 3 }, (_, i) => makeTrack(i)),
+  clipboard:   null,
   activeTrack: 0,
   bpm:         120,
   bars:        2,
   resolution:  16,
   zoom:        1.0,
-  waveform:    'sine',
-  attack:      5,
-  decay:       80,
-  sustain:     0.7,
-  release:     60,
   playing:     false,
   looping:     true,
   currentBeat: 0,
@@ -315,37 +387,72 @@ function midiToHz(m)  { return 440 * Math.pow(2, (m - 69) / 12); }
 // ── Track DOM elements ────────────────────────────────────────────────────────
 const trackEls = []; // [{row, head, canvas, ctx, wrap}]
 
-function buildTrackUI() {
-  const container = document.getElementById('tracks-container');
+function buildSingleTrackDOM(ti, container) {
+  const track = state.tracks[ti];
+  const color = TRACK_COLORS[ti];
 
-  state.tracks.forEach((track, ti) => {
-    const color = TRACK_COLORS[ti];
+  const row = document.createElement('div');
+  row.className = 'track-row' + (ti === state.activeTrack ? ' active' : '');
+  row.style.setProperty('--track-color', color);
 
-    const row = document.createElement('div');
-    row.className = 'track-row' + (ti === 0 ? ' active' : '');
-    row.style.setProperty('--track-color', color);
+  // ── track-main (head + roll + zoom) ───────────────────────────────────────
+  const main = document.createElement('div');
+  main.className = 'track-main';
 
-    // ── track-main (head + roll + zoom) ───────────────────────────────────────
-    const main = document.createElement('div');
-    main.className = 'track-main';
-
-    // ── Header ──────────────────────────────────────────────────────────────
-    const head = document.createElement('div');
-    head.className = 'track-head';
-    head.innerHTML = `
+  // ── Header ──────────────────────────────────────────────────────────────
+  const head = document.createElement('div');
+  head.className = 'track-head';
+  head.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
       <div class="track-name" style="color:${color}">${track.name}</div>
-      <div class="track-btns">
-        <button class="tbtn mute-btn">M</button>
-        <button class="tbtn solo-btn">S</button>
-        <button class="tbtn fx-btn">FX</button>
-      </div>
-      <div class="track-vol-row">
-        <span class="adsr-lbl" style="color:var(--muted)">Vol</span>
-        <input type="range" class="track-vol" min="0" max="1" step="0.01" value="1">
-        <span class="vol-val">1.00</span>
-      </div>`;
+      <button class="track-remove-btn" title="Remove track">×</button>
+    </div>
+    <div class="wave-btns">
+      <button class="tbtn wv-btn" data-wave="sine"        title="Sine — pure, smooth tone">Sin</button>
+      <button class="tbtn wv-btn" data-wave="square"      title="Square — hollow, buzzy tone">Sqr</button>
+      <button class="tbtn wv-btn" data-wave="triangle"    title="Triangle — soft, flute-like tone">Tri</button>
+      <button class="tbtn wv-btn" data-wave="sawtooth"    title="Sawtooth — bright, buzzy tone">Saw</button>
+      <button class="tbtn wv-btn" data-wave="pad"         title="Pad — 5 detuned saws, lush chords">Pad</button>
+      <button class="tbtn wv-btn" data-wave="noise-white" title="White noise — full-spectrum hiss">Wht</button>
+      <button class="tbtn wv-btn" data-wave="noise-pink"  title="Pink noise — warmer, natural hiss">Pnk</button>
+      <button class="tbtn wv-btn" data-wave="noise-brown" title="Brown noise — deep, rumbling hiss">Brn</button>
+    </div>
+    <div class="track-btns">
+      <button class="tbtn fx-btn" title="Toggle effects">FX</button>
+      <button class="tbtn mute-btn" title="Mute">M</button>
+      <button class="tbtn solo-btn" title="Solo">S</button>
+    </div>
+    <div class="track-btns">
+      <button class="tbtn dupe-btn" title="Duplicate track">Dupe</button>
+      <button class="tbtn copy-btn" title="Copy notes">Copy</button>
+      <button class="tbtn paste-btn" title="Paste notes">Paste</button>
+    </div>
+    <div class="track-vol-row">
+      <span class="adsr-lbl" style="color:var(--muted)">Vol</span>
+      <input type="range" class="track-vol" min="0" max="1" step="0.01" value="1">
+      <span class="vol-val">1.00</span>
+    </div>`;
 
-    head.addEventListener('click', () => setActiveTrack(ti));
+  head.querySelector('.track-remove-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    removeTrack(ti);
+  });
+
+  head.querySelectorAll('.wv-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      track.waveform = btn.dataset.wave;
+      head.querySelectorAll('.wv-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+    btn.classList.toggle('active', btn.dataset.wave === track.waveform);
+  });
+
+  head.addEventListener('click', () => {
+    setActiveTrack(ti);
+    const isOpen = fxStrip.classList.toggle('open');
+    fxBtn.classList.toggle('active', isOpen);
+    presetBar.style.display = isOpen ? '' : 'none';
+  });
 
     head.querySelector('.mute-btn').addEventListener('click', e => {
       e.stopPropagation(); track.mute = !track.mute;
@@ -354,6 +461,17 @@ function buildTrackUI() {
     head.querySelector('.solo-btn').addEventListener('click', e => {
       e.stopPropagation(); track.solo = !track.solo;
       e.currentTarget.classList.toggle('soloed', track.solo);
+    });
+    head.querySelector('.dupe-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      if (state.tracks.length >= MAX_TRACKS) showToast('Already at 3 tracks — remove one first');
+      else duplicateTrack(ti);
+    });
+    head.querySelector('.copy-btn').addEventListener('click', e => {
+      e.stopPropagation(); copyNotes(ti);
+    });
+    head.querySelector('.paste-btn').addEventListener('click', e => {
+      e.stopPropagation(); pasteNotes(ti);
     });
 
     const volSlider = head.querySelector('.track-vol');
@@ -365,9 +483,20 @@ function buildTrackUI() {
     });
 
     // ── Canvas + zoom ─────────────────────────────────────────────────────────
+    const content     = document.createElement('div'); content.className = 'track-content';
+    const rulerWrap   = document.createElement('div'); rulerWrap.className = 'ruler-wrap';
+    const rulerCanvas = document.createElement('canvas'); rulerCanvas.className = 'ruler-canvas';
+    rulerWrap.appendChild(rulerCanvas);
+    content.appendChild(rulerWrap);
+
     const wrap   = document.createElement('div'); wrap.className = 'roll-wrap';
     const canvas = document.createElement('canvas'); canvas.className = 'roll';
     wrap.appendChild(canvas);
+    content.appendChild(wrap);
+
+    wrap.addEventListener('scroll', () => {
+      rulerCanvas.style.transform = `translateX(-${wrap.scrollLeft}px)`;
+    });
 
     const zoomCol = document.createElement('div'); zoomCol.className = 'zoom-col';
     zoomCol.title = 'Drag to zoom pitch rows';
@@ -393,65 +522,182 @@ function buildTrackUI() {
     });
     document.addEventListener('mouseup', () => { zDragging = false; });
 
-    main.appendChild(head); main.appendChild(wrap); main.appendChild(zoomCol);
+    main.appendChild(head); main.appendChild(content); main.appendChild(zoomCol);
 
     // ── FX strip (collapsible, below main row) ───────────────────────────────
     const fxStrip = document.createElement('div');
     fxStrip.className = 'fx-strip';
     fxStrip.innerHTML = `
-      <div class="fx-block">
-        <div class="fx-block-name">EQ</div>
-        <div class="fx-row">
-          <span class="fx-lbl">Bass</span>
-          <input type="range" class="eq-bass" min="-1" max="1" step="0.01" value="0">
-          <span class="fx-val eq-bass-val">0dB</span>
+      <div class="fx-section">
+        <div class="fx-block">
+          <div class="fx-block-name">Synth</div>
+          <div class="fx-row" data-tip="Time to reach full volume after note-on">
+            <span class="fx-lbl">Attack</span>
+            <input type="range" class="adsr-a" min="1" max="500" step="1" value="${track.attack}">
+            <span class="fx-val adsr-a-val">${track.attack}ms</span>
+          </div>
+          <div class="fx-row" data-tip="Time to fall from peak to sustain level">
+            <span class="fx-lbl">Decay</span>
+            <input type="range" class="adsr-d" min="10" max="1000" step="5" value="${track.decay}">
+            <span class="fx-val adsr-d-val">${track.decay}ms</span>
+          </div>
+          <div class="fx-row" data-tip="Volume held while the note is held down (0–1)">
+            <span class="fx-lbl">Sustain</span>
+            <input type="range" class="adsr-s" min="0" max="1" step="0.01" value="${track.sustain}">
+            <span class="fx-val adsr-s-val">${track.sustain.toFixed(2)}</span>
+          </div>
+          <div class="fx-row" data-tip="Time to fade to silence after note-off">
+            <span class="fx-lbl">Release</span>
+            <input type="range" class="adsr-r" min="10" max="2000" step="5" value="${track.release}">
+            <span class="fx-val adsr-r-val">${track.release}ms</span>
+          </div>
+          <div class="fx-row" data-tip="Adds a sine wave one or two octaves below each note">
+            <span class="fx-lbl">Sub Bass</span>
+            <input type="range" class="sub-amt" min="0" max="1" step="0.01" value="${track.sub.amount}">
+            <span class="fx-val sub-amt-val">${Math.round(track.sub.amount * 100)}%</span>
+          </div>
+          <div class="fx-row" data-tip="How many octaves below the note the sub plays">
+            <span class="fx-lbl">Octave</span>
+            <button class="tbtn sub-oct-btn" data-oct="1">−1</button>
+            <button class="tbtn sub-oct-btn" data-oct="2">−2</button>
+          </div>
         </div>
-        <div class="fx-row">
-          <span class="fx-lbl">Treble</span>
-          <input type="range" class="eq-treble" min="-1" max="1" step="0.01" value="0">
-          <span class="fx-val eq-tre-val">0dB</span>
+        <div class="fx-block">
+          <div class="fx-block-name">Vibrato</div>
+          <div class="fx-row" data-tip="How fast the pitch oscillates">
+            <span class="fx-lbl">Rate</span>
+            <input type="range" class="vib-rate" min="0.1" max="10" step="0.1" value="${track.vibrato.rate}">
+            <span class="fx-val vib-rate-val">${track.vibrato.rate.toFixed(1)}Hz</span>
+          </div>
+          <div class="fx-row" data-tip="How wide the pitch wavers — subtle at low values, strong wobble at high">
+            <span class="fx-lbl">Depth</span>
+            <input type="range" class="vib-depth" min="0" max="1" step="0.01" value="${track.vibrato.depth}">
+            <span class="fx-val vib-depth-val">${Math.round(track.vibrato.depth * 100)}%</span>
+          </div>
+        </div>
+        <div class="fx-block">
+          <div class="fx-block-name">Tremolo</div>
+          <div class="fx-row" data-tip="How fast the volume pulses">
+            <span class="fx-lbl">Rate</span>
+            <input type="range" class="trem-rate" min="0.1" max="20" step="0.1" value="${track.tremolo.rate}">
+            <span class="fx-val trem-rate-val">${track.tremolo.rate.toFixed(1)}Hz</span>
+          </div>
+          <div class="fx-row" data-tip="How much the volume rises and falls — 100% cuts to silence at the dip">
+            <span class="fx-lbl">Depth</span>
+            <input type="range" class="trem-depth" min="0" max="1" step="0.01" value="${track.tremolo.depth}">
+            <span class="fx-val trem-depth-val">${Math.round(track.tremolo.depth * 100)}%</span>
+          </div>
         </div>
       </div>
-      <div class="fx-block">
-        <div class="fx-block-name">Grit</div>
-        <div class="fx-row">
-          <span class="fx-lbl">Amount</span>
-          <input type="range" class="grit-amt" min="0" max="1" step="0.01" value="0">
-          <span class="fx-val grit-val">0%</span>
+      <div class="fx-section">
+        <div class="fx-block">
+          <div class="fx-block-name">EQ</div>
+          <div class="fx-row" data-tip="Boost or cut low frequencies (±12 dB)">
+            <span class="fx-lbl">Bass</span>
+            <input type="range" class="eq-bass" min="-1" max="1" step="0.01" value="0">
+            <span class="fx-val eq-bass-val">0dB</span>
+          </div>
+          <div class="fx-row" data-tip="Boost or cut high frequencies (±12 dB)">
+            <span class="fx-lbl">Treble</span>
+            <input type="range" class="eq-treble" min="-1" max="1" step="0.01" value="0">
+            <span class="fx-val eq-tre-val">0dB</span>
+          </div>
         </div>
-      </div>
-      <div class="fx-block">
-        <div class="fx-block-name">Delay</div>
-        <div class="fx-row">
-          <span class="fx-lbl">Mix</span>
-          <input type="range" class="dly-mix" min="0" max="1" step="0.01" value="0">
-          <span class="fx-val dly-mix-val">0%</span>
+        <div class="fx-block">
+          <div class="fx-block-name">Grit</div>
+          <div class="fx-row" data-tip="Adds harmonic distortion — higher = crunchier">
+            <span class="fx-lbl">Amount</span>
+            <input type="range" class="grit-amt" min="0" max="1" step="0.01" value="0">
+            <span class="fx-val grit-val">0%</span>
+          </div>
         </div>
-        <div class="fx-row">
-          <span class="fx-lbl">Time</span>
-          <input type="range" class="dly-time" min="20" max="800" step="5" value="250">
-          <span class="fx-val dly-time-val">250ms</span>
+        <div class="fx-block">
+          <div class="fx-block-name">Telephone</div>
+          <div class="fx-row" data-tip="Bandpass 300–3400 Hz — phone, radio, walkie-talkie character">
+            <span class="fx-lbl">Mix</span>
+            <input type="range" class="tel-mix" min="0" max="1" step="0.01" value="${track.telephone.mix}">
+            <span class="fx-val tel-mix-val">${Math.round(track.telephone.mix * 100)}%</span>
+          </div>
         </div>
-        <div class="fx-row">
-          <span class="fx-lbl">Feedback</span>
-          <input type="range" class="dly-fb" min="0" max="0.9" step="0.01" value="0.35">
-          <span class="fx-val dly-fb-val">35%</span>
+        <div class="fx-block">
+          <div class="fx-block-name">Ring Mod</div>
+          <div class="fx-row" data-tip="Carrier frequency — low (1–30 Hz) = tremolo; mid (100–600 Hz) = metallic; high (600–2000 Hz) = robotic">
+            <span class="fx-lbl">Freq</span>
+            <input type="range" class="rm-freq" min="0" max="2000" step="1" value="${track.ringmod.freq}">
+            <span class="fx-val rm-freq-val">${track.ringmod.freq} Hz</span>
+          </div>
+          <div class="fx-row" data-tip="How much of the ring-modulated signal is blended in">
+            <span class="fx-lbl">Mix</span>
+            <input type="range" class="rm-mix" min="0" max="1" step="0.01" value="${track.ringmod.mix}">
+            <span class="fx-val rm-mix-val">${Math.round(track.ringmod.mix * 100)}%</span>
+          </div>
         </div>
-      </div>
-      <div class="fx-block">
-        <div class="fx-block-name">Reverb</div>
-        <div class="fx-row">
-          <span class="fx-lbl">Mix</span>
-          <input type="range" class="rev-mix" min="0" max="1" step="0.01" value="0">
-          <span class="fx-val rev-mix-val">0%</span>
+        <div class="fx-block">
+          <div class="fx-block-name">Bitcrusher</div>
+          <div class="fx-row" data-tip="Bit depth — lower = more stepped, crunchy, lo-fi digital character">
+            <span class="fx-lbl">Bits</span>
+            <input type="range" class="bc-bits" min="4" max="16" step="1" value="${track.bitcrusher.bits}">
+            <span class="fx-val bc-bits-val">${track.bitcrusher.bits}-bit</span>
+          </div>
+          <div class="fx-row" data-tip="How much of the crushed signal is blended in">
+            <span class="fx-lbl">Mix</span>
+            <input type="range" class="bc-mix" min="0" max="1" step="0.01" value="${track.bitcrusher.mix}">
+            <span class="fx-val bc-mix-val">${Math.round(track.bitcrusher.mix * 100)}%</span>
+          </div>
         </div>
-        <div class="fx-row">
-          <span class="fx-lbl">Room</span>
-          <input type="range" class="rev-room" min="0" max="1" step="0.01" value="0.5">
+        <div class="fx-block">
+          <div class="fx-block-name">Delay</div>
+          <div class="fx-row" data-tip="How much of the delayed echo is added to the sound">
+            <span class="fx-lbl">Mix</span>
+            <input type="range" class="dly-mix" min="0" max="1" step="0.01" value="0">
+            <span class="fx-val dly-mix-val">0%</span>
+          </div>
+          <div class="fx-row" data-tip="Time between each echo repeat">
+            <span class="fx-lbl">Time</span>
+            <input type="range" class="dly-time" min="20" max="800" step="5" value="250">
+            <span class="fx-val dly-time-val">250ms</span>
+          </div>
+          <div class="fx-row" data-tip="How many times the echo repeats — high values trail off slowly">
+            <span class="fx-lbl">Feedback</span>
+            <input type="range" class="dly-fb" min="0" max="0.9" step="0.01" value="0.35">
+            <span class="fx-val dly-fb-val">35%</span>
+          </div>
         </div>
-        <div class="fx-row">
-          <span class="fx-lbl">Decay</span>
-          <input type="range" class="rev-decay" min="0" max="1" step="0.01" value="0.5">
+        <div class="fx-block">
+          <div class="fx-block-name">Chorus</div>
+          <div class="fx-row" data-tip="How much of the chorus effect is blended in">
+            <span class="fx-lbl">Mix</span>
+            <input type="range" class="cho-mix" min="0" max="1" step="0.01" value="${track.chorus.mix}">
+            <span class="fx-val cho-mix-val">${Math.round(track.chorus.mix * 100)}%</span>
+          </div>
+          <div class="fx-row" data-tip="Speed of the pitch-shimmer LFO">
+            <span class="fx-lbl">Rate</span>
+            <input type="range" class="cho-rate" min="0.1" max="5" step="0.1" value="${track.chorus.rate}">
+            <span class="fx-val cho-rate-val">${track.chorus.rate.toFixed(1)}Hz</span>
+          </div>
+          <div class="fx-row" data-tip="How wide the pitch sweeps — more = thicker, wavier sound">
+            <span class="fx-lbl">Depth</span>
+            <input type="range" class="cho-depth" min="0" max="1" step="0.01" value="${track.chorus.depth}">
+            <span class="fx-val cho-depth-val">${Math.round(track.chorus.depth * 100)}%</span>
+          </div>
+        </div>
+        <div class="fx-block">
+          <div class="fx-block-name">Reverb</div>
+          <div class="fx-row" data-tip="How much reverb tail is mixed in">
+            <span class="fx-lbl">Mix</span>
+            <input type="range" class="rev-mix" min="0" max="1" step="0.01" value="0">
+            <span class="fx-val rev-mix-val">0%</span>
+          </div>
+          <div class="fx-row" data-tip="Size of the simulated space — larger = longer, more spacious reverb">
+            <span class="fx-lbl">Room</span>
+            <input type="range" class="rev-room" min="0" max="1" step="0.01" value="0.5">
+            <span class="fx-val rev-room-val">50%</span>
+          </div>
+          <div class="fx-row" data-tip="How quickly the reverb tail fades out">
+            <span class="fx-lbl">Decay</span>
+            <input type="range" class="rev-decay" min="0" max="1" step="0.01" value="0.5">
+            <span class="fx-val rev-decay-val">50%</span>
+          </div>
         </div>
       </div>`;
 
@@ -459,14 +705,17 @@ function buildTrackUI() {
     const fxBtn = head.querySelector('.fx-btn');
     fxBtn.addEventListener('click', e => {
       e.stopPropagation();
-      fxStrip.classList.toggle('open');
-      fxBtn.classList.toggle('active', fxStrip.classList.contains('open'));
+      const isOpen = fxStrip.classList.toggle('open');
+      fxBtn.classList.toggle('active', isOpen);
+      presetBar.style.display = isOpen ? '' : 'none';
     });
 
     // Wire FX sliders
+    const refreshFns = [];
     function fxSlider(sel, get, set, fmt) {
       const el = fxStrip.querySelector(sel);
       const valEl = fxStrip.querySelector(sel + '-val');
+      refreshFns.push(() => { el.value = get(); if (valEl) valEl.textContent = fmt(get()); });
       el.addEventListener('input', () => {
         set(+el.value);
         if (valEl) valEl.textContent = fmt(+el.value);
@@ -476,24 +725,199 @@ function buildTrackUI() {
     const pct  = v => Math.round(v * 100) + '%';
     const db   = v => (v >= 0 ? '+' : '') + Math.round(v * 12) + 'dB';
     const ms   = v => Math.round(v) + 'ms';
+    fxSlider('.adsr-a', () => track.attack,  v => { track.attack  = v; }, v => Math.round(v) + 'ms');
+    fxSlider('.adsr-d', () => track.decay,   v => { track.decay   = v; }, v => Math.round(v) + 'ms');
+    fxSlider('.adsr-s', () => track.sustain, v => { track.sustain = v; }, v => (+v).toFixed(2));
+    fxSlider('.adsr-r', () => track.release, v => { track.release = v; }, v => Math.round(v) + 'ms');
     fxSlider('.eq-bass',   () => track.eq.bass,           v => { track.eq.bass   = v; }, db);
     fxSlider('.eq-treble', () => track.eq.treble,         v => { track.eq.treble = v; }, db);
     fxSlider('.grit-amt',  () => track.grit.amount,       v => { track.grit.amount    = v; }, pct);
+    fxSlider('.tel-mix',   () => track.telephone.mix,     v => { track.telephone.mix   = v; }, pct);
+    fxSlider('.rm-freq',   () => track.ringmod.freq,      v => { track.ringmod.freq    = v; }, v => Math.round(v) + ' Hz');
+    fxSlider('.rm-mix',    () => track.ringmod.mix,       v => { track.ringmod.mix     = v; }, pct);
+    fxSlider('.bc-bits',   () => track.bitcrusher.bits,  v => { track.bitcrusher.bits = v; }, v => Math.round(v) + '-bit');
+    fxSlider('.bc-mix',    () => track.bitcrusher.mix,   v => { track.bitcrusher.mix  = v; }, pct);
     fxSlider('.dly-mix',   () => track.delay.mix,         v => { track.delay.mix      = v; }, pct);
     fxSlider('.dly-time',  () => track.delay.time,        v => { track.delay.time     = v; }, ms);
     fxSlider('.dly-fb',    () => track.delay.feedback,    v => { track.delay.feedback = v; }, pct);
-    fxSlider('.rev-mix',   () => track.reverb.mix,        v => { track.reverb.mix     = v; }, pct);
-    fxSlider('.rev-room',  () => track.reverb.roomSize,   v => { track.reverb.roomSize= v; }, () => '');
-    fxSlider('.rev-decay', () => track.reverb.decay,      v => { track.reverb.decay   = v; }, () => '');
+    fxSlider('.cho-mix',   () => track.chorus.mix,         v => { track.chorus.mix    = v; }, pct);
+    fxSlider('.cho-rate',  () => track.chorus.rate,        v => { track.chorus.rate   = v; }, v => (+v).toFixed(1)+'Hz');
+    fxSlider('.cho-depth', () => track.chorus.depth,       v => { track.chorus.depth  = v; }, pct);
+    fxSlider('.rev-mix',   () => track.reverb.mix,         v => { track.reverb.mix    = v; }, pct);
+    fxSlider('.rev-room',  () => track.reverb.roomSize,   v => { track.reverb.roomSize= v; }, pct);
+    fxSlider('.rev-decay', () => track.reverb.decay,      v => { track.reverb.decay   = v; }, pct);
+    fxSlider('.vib-rate',  () => track.vibrato.rate,      v => { track.vibrato.rate   = v; }, v => (+v).toFixed(1)+'Hz');
+    fxSlider('.vib-depth',  () => track.vibrato.depth,  v => { track.vibrato.depth  = v; }, v => Math.round(v*100)+'%');
+    fxSlider('.trem-rate',  () => track.tremolo.rate,   v => { track.tremolo.rate   = v; }, v => (+v).toFixed(1)+'Hz');
+    fxSlider('.trem-depth', () => track.tremolo.depth,  v => { track.tremolo.depth  = v; }, v => Math.round(v*100)+'%');
+    fxSlider('.sub-amt',   () => track.sub.amount,         v => { track.sub.amount     = v; }, v => Math.round(v*100)+'%');
+    fxStrip.querySelectorAll('.sub-oct-btn').forEach(btn => {
+      btn.classList.toggle('active', +btn.dataset.oct === track.sub.octave);
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        track.sub.octave = +btn.dataset.oct;
+        fxStrip.querySelectorAll('.sub-oct-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    trackRefreshFns[ti] = () => {
+      refreshFns.forEach(fn => fn());
+      head.querySelectorAll('.wv-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.wave === track.waveform)
+      );
+      volSlider.value = track.volume;
+      volVal.textContent = track.volume.toFixed(2);
+    };
+
+    // Preset bar
+    const presetBar = document.createElement('div');
+    presetBar.className = 'preset-bar';
+    presetBar.style.display = 'none';
+    presetBar.innerHTML = `<span class="preset-bar-label">Preset</span>` +
+      getPresets().map((p, i) =>
+        `<button class="tbtn preset-chip" data-idx="${i}">${p.name}</button>`
+      ).join('');
+    presetBar.querySelectorAll('.preset-chip').forEach(btn => {
+      const idx = +btn.dataset.idx;
+      let pressTimer = null;
+      btn.addEventListener('pointerdown', () => {
+        pressTimer = setTimeout(() => {
+          pressTimer = null;
+          const presets = getPresets();
+          presets[idx] = { name: presets[idx].name, ...extractPreset(state.tracks[ti]) };
+          savePresets(presets);
+          document.querySelectorAll(`.preset-chip[data-idx="${idx}"]`).forEach(b => b.textContent = presets[idx].name);
+          showToast(`Saved "${presets[idx].name}"`);
+        }, 600);
+      });
+      btn.addEventListener('pointerup', () => {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; applyPreset(ti, idx); flashChip(btn); }
+      });
+      btn.addEventListener('pointerleave', () => {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      });
+    });
 
     row.appendChild(main);
+    row.appendChild(presetBar);
     row.appendChild(fxStrip);
     container.appendChild(row);
 
     const ctx = canvas.getContext('2d');
-    trackEls[ti] = { row, head, canvas, ctx, wrap };
+    const rulerCtx = rulerCanvas.getContext('2d');
+    trackEls[ti] = { row, head, canvas, ctx, wrap, rulerCanvas, rulerCtx, hoverRow: -1 };
     addTrackEvents(ti);
+}
+
+function rebuildTracksUI() {
+  state.tracks.forEach((t, i) => { t.name = TRACK_NAMES[i]; });
+
+  const container = document.getElementById('tracks-container');
+  container.innerHTML = '';
+  trackEls.length = 0;
+
+  if (audioCtx) {
+    trackFxChains.forEach(ch => {
+      [ch.fxIn, ch.tGain, ch.bassEQ, ch.trebleEQ, ch.gritWS,
+       ch.teleHP, ch.teleHP2, ch.teleLP, ch.teleLP2, ch.teleWS, ch.teleDry, ch.teleWet, ch.teleMix,
+       ch.delayNode, ch.feedbackGain, ch.delayDry, ch.delayWet,
+       ch.chorDry, ch.chorDelay, ch.chorLFOGain, ch.chorWet, ch.chorMix,
+       ch.conv, ch.revDry, ch.revWet].forEach(n => { try { n.disconnect(); } catch(e) {} });
+      try { ch.chorLFO.stop(); ch.chorLFO.disconnect(); } catch(e) {}
+    });
+    trackGains.length = 0; trackFxIns.length = 0; trackFxChains.length = 0;
+    state.tracks.forEach(track => {
+      const chain = buildTrackChain(audioCtx, track, masterGain);
+      trackGains.push(chain.tGain); trackFxIns.push(chain.fxIn); trackFxChains.push(chain);
+    });
+  }
+
+  state.tracks.forEach((_, ti) => buildSingleTrackDOM(ti, container));
+  syncTrackControls();
+  resizeAll();
+  initScroll();
+  drawAllTracks();
+}
+
+function syncTrackControls() {
+  const n = state.tracks.length;
+  document.getElementById('addTrackBtn').disabled = state.playing || n >= MAX_TRACKS;
+  document.querySelectorAll('.track-remove-btn').forEach(btn => {
+    btn.disabled = state.playing || n <= MIN_TRACKS;
   });
+  document.querySelectorAll('.dupe-btn').forEach(btn => {
+    btn.disabled = state.playing;
+    btn.style.opacity = (state.playing || n >= MAX_TRACKS) ? '0.35' : '';
+  });
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.disabled = state.playing;
+  });
+  document.querySelectorAll('.paste-btn').forEach(btn => {
+    btn.disabled = state.playing || !state.clipboard;
+  });
+}
+
+function cloneTrack(src, newIndex) {
+  return {
+    name:     TRACK_NAMES[newIndex],
+    notes:    src.notes.map(n => ({...n})),
+    mute: src.mute, solo: src.solo, volume: src.volume, rowH: src.rowH,
+    waveform: src.waveform,
+    attack: src.attack, decay: src.decay, sustain: src.sustain, release: src.release,
+    sub:     {...src.sub},
+    vibrato: {...src.vibrato},
+    tremolo: {...src.tremolo},
+    chorus:  {...src.chorus},
+    eq:      {...src.eq},
+    grit:    {...src.grit},
+    delay:   {...src.delay},
+    reverb:  {...src.reverb},
+  };
+}
+
+function duplicateTrack(ti) {
+  if (state.playing || state.tracks.length >= MAX_TRACKS) return;
+  state.tracks.push(cloneTrack(state.tracks[ti], state.tracks.length));
+  rebuildTracksUI();
+  setActiveTrack(state.tracks.length - 1);
+}
+
+let _toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function copyNotes(ti) {
+  if (state.playing) return;
+  state.clipboard = state.tracks[ti].notes.map(n => ({...n}));
+  syncTrackControls();
+  showToast(`Notes copied from ${state.tracks[ti].name}`);
+}
+
+function pasteNotes(ti) {
+  if (state.playing || !state.clipboard) return;
+  state.tracks[ti].notes.push(...state.clipboard.map(n => ({...n})));
+  drawTrack(ti);
+}
+
+function addTrack() {
+  if (state.playing || state.tracks.length >= MAX_TRACKS) return;
+  state.tracks.push(makeTrack(state.tracks.length));
+  rebuildTracksUI();
+  setActiveTrack(state.tracks.length - 1);
+}
+
+function removeTrack(i) {
+  if (state.playing || state.tracks.length <= MIN_TRACKS) return;
+  if (state.activeTrack >= state.tracks.length - 1)
+    state.activeTrack = Math.max(0, state.tracks.length - 2);
+  state.tracks.splice(i, 1);
+  rebuildTracksUI();
+  setActiveTrack(state.activeTrack);
 }
 
 function setActiveTrack(ti) {
@@ -503,13 +927,13 @@ function setActiveTrack(ti) {
 
 // ── Canvas sizing ─────────────────────────────────────────────────────────────
 function resizeTrack(ti) {
-  const { canvas } = trackEls[ti];
+  const { canvas, rulerCanvas } = trackEls[ti];
   const rowH = state.tracks[ti].rowH;
   const W = KEYS_W + numCols() * colWidth();
-  const H = RULER_H + NUM_ROWS * rowH;
-  canvas.width = W; canvas.height = H;
-  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  // wrap height is fixed in CSS — only the canvas inside scales
+  rulerCanvas.width = W; rulerCanvas.height = RULER_H;
+  rulerCanvas.style.width = W + 'px';
+  canvas.width = W; canvas.height = NUM_ROWS * rowH;
+  canvas.style.width = W + 'px'; canvas.style.height = (NUM_ROWS * rowH) + 'px';
 }
 
 function resizeAll() {
@@ -519,7 +943,7 @@ function resizeAll() {
 function scrollToC4(ti) {
   const rowH  = state.tracks[ti].rowH;
   const C4row = PITCH_HI - 60;
-  trackEls[ti].wrap.scrollTop = Math.max(0, RULER_H + C4row * rowH - 40);
+  trackEls[ti].wrap.scrollTop = Math.max(0, C4row * rowH - 40);
 }
 
 function initScroll() {
@@ -541,7 +965,7 @@ function drawGrid(ctx, canvas, rowH) {
   for (let r = 0; r < NUM_ROWS; r++) {
     if (isBlackKey(rowToPitch(r))) {
       ctx.fillStyle = 'rgba(0,0,0,.28)';
-      ctx.fillRect(KEYS_W, RULER_H + r * rowH, nc * CW, rowH);
+      ctx.fillRect(KEYS_W, r * rowH, nc * CW, rowH);
     }
   }
 
@@ -552,49 +976,25 @@ function drawGrid(ctx, canvas, rowH) {
     const isBeat= c % colsPerBeat === 0;
     ctx.strokeStyle = isBar ? '#2a4060' : isBeat ? '#1e3050' : '#13213a';
     ctx.lineWidth   = isBar ? 1.5 : 1;
-    ctx.beginPath(); ctx.moveTo(x, RULER_H); ctx.lineTo(x, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
   }
 
   // Horizontal lines
   ctx.strokeStyle = '#13213a'; ctx.lineWidth = 1;
   for (let r = 0; r <= NUM_ROWS; r++) {
-    const y = RULER_H + r * rowH;
+    const y = r * rowH;
     ctx.beginPath(); ctx.moveTo(KEYS_W, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-
-  // Ruler
-  ctx.fillStyle = '#0f1520';
-  ctx.fillRect(0, 0, W, RULER_H);
-  ctx.strokeStyle = '#1a2535'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, RULER_H); ctx.lineTo(W, RULER_H); ctx.stroke();
-
-  for (let c = 0; c <= nc; c++) {
-    const isBar  = c % colsPerBar  === 0;
-    const isBeat = c % colsPerBeat === 0;
-    if (!isBeat && !isBar) continue;
-    const x    = KEYS_W + c * CW;
-    const bar  = Math.floor(c / colsPerBar) + 1;
-    const beat = Math.floor((c % colsPerBar) / colsPerBeat) + 1;
-    ctx.strokeStyle = isBar ? '#2a4060' : '#1e3050'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x, isBar ? 0 : RULER_H - 7); ctx.lineTo(x, RULER_H); ctx.stroke();
-    if (isBar) {
-      ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 11px monospace';
-      ctx.fillText(`${bar}`, x + 3, RULER_H - 6);
-    } else {
-      ctx.fillStyle = '#4a6075'; ctx.font = '9px monospace';
-      ctx.fillText(`.${beat}`, x + 2, RULER_H - 5);
-    }
   }
 
   // Piano keys column
   ctx.fillStyle = '#0f1520';
-  ctx.fillRect(0, RULER_H, KEYS_W, NUM_ROWS * rowH);
+  ctx.fillRect(0, 0, KEYS_W, H);
   ctx.strokeStyle = '#1a2535'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(KEYS_W, RULER_H); ctx.lineTo(KEYS_W, H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(KEYS_W, 0); ctx.lineTo(KEYS_W, H); ctx.stroke();
 
   for (let r = 0; r < NUM_ROWS; r++) {
     const pitch = rowToPitch(r);
-    const y     = RULER_H + r * rowH;
+    const y     = r * rowH;
     if (isBlackKey(pitch)) {
       ctx.fillStyle = '#060a10';
       ctx.fillRect(2, y + 1, Math.floor(KEYS_W * 0.62), rowH - 1);
@@ -603,16 +1003,11 @@ function drawGrid(ctx, canvas, rowH) {
       ctx.fillRect(2, y + 1, KEYS_W - 3, rowH - 1);
       if (pitch % 12 === 0) {
         const oct = Math.floor(pitch / 12) - 1;
-        ctx.fillStyle = '#6ab0d4'; ctx.font = 'bold 8px sans-serif';
+        ctx.fillStyle = '#6ab0d4'; ctx.font = 'bold 9px sans-serif';
         ctx.fillText(`C${oct}`, KEYS_W - 22, y + rowH - 4);
       }
     }
   }
-
-  // Corner cap
-  ctx.fillStyle = '#0f1520';
-  ctx.fillRect(0, 0, KEYS_W, RULER_H);
-  ctx.strokeStyle = '#1a2535'; ctx.strokeRect(0, 0, KEYS_W, RULER_H);
 }
 
 function drawNotes(ctx, notes, color, rowH) {
@@ -622,7 +1017,7 @@ function drawNotes(ctx, notes, color, rowH) {
     const vel  = (n.velocity ?? 100) / 127;
     const row  = pitchToRow(n.pitch);
     const x    = KEYS_W + (n.start / CB) * CW + 1;
-    const y    = RULER_H + row * rowH + 1;
+    const y    = row * rowH + 1;
     const w    = (n.duration / CB) * CW - 2;
     const h    = rowH - 2;
 
@@ -661,10 +1056,51 @@ function drawCursor(ctx, canvas) {
   ctx.restore();
 }
 
+function drawRuler(ti) {
+  const { rulerCanvas, rulerCtx: rc } = trackEls[ti];
+  const W  = rulerCanvas.width;
+  const nc = numCols(), CW = colWidth();
+  const colsPerBar  = state.resolution;
+  const colsPerBeat = state.resolution / 4;
+
+  rc.fillStyle = '#0f1520';
+  rc.fillRect(0, 0, W, RULER_H);
+  rc.strokeStyle = '#1a2535'; rc.lineWidth = 1;
+  rc.beginPath(); rc.moveTo(0, RULER_H); rc.lineTo(W, RULER_H); rc.stroke();
+
+  for (let c = 0; c <= nc; c++) {
+    const isBar  = c % colsPerBar  === 0;
+    const isBeat = c % colsPerBeat === 0;
+    if (!isBeat && !isBar) continue;
+    const x    = KEYS_W + c * CW;
+    const bar  = Math.floor(c / colsPerBar) + 1;
+    const beat = Math.floor((c % colsPerBar) / colsPerBeat) + 1;
+    rc.strokeStyle = isBar ? '#2a4060' : '#1e3050'; rc.lineWidth = 1;
+    rc.beginPath(); rc.moveTo(x, isBar ? 0 : RULER_H - 7); rc.lineTo(x, RULER_H); rc.stroke();
+    if (isBar) {
+      rc.fillStyle = '#00e5ff'; rc.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      rc.fillText(`${bar}`, x + 3, RULER_H - 6);
+    } else {
+      rc.fillStyle = '#4a6075'; rc.font = '9px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      rc.fillText(`.${beat}`, x + 2, RULER_H - 5);
+    }
+  }
+
+  rc.fillStyle = '#0f1520';
+  rc.fillRect(0, 0, KEYS_W, RULER_H);
+  rc.strokeStyle = '#1a2535'; rc.strokeRect(0, 0, KEYS_W, RULER_H);
+}
+
 function drawTrack(ti) {
   const { ctx, canvas } = trackEls[ti];
   const rowH = state.tracks[ti].rowH;
+  drawRuler(ti);
   drawGrid(ctx, canvas, rowH);
+  const hr = trackEls[ti].hoverRow ?? -1;
+  if (hr >= 0) {
+    ctx.fillStyle = 'rgba(0,229,255,0.12)';
+    ctx.fillRect(1, hr * rowH + 1, KEYS_W - 2, rowH - 1);
+  }
   drawNotes(ctx, state.tracks[ti].notes, TRACK_COLORS[ti], rowH);
   drawCursor(ctx, canvas);
 }
@@ -681,7 +1117,8 @@ function animLoop() {
 
 // ── Audio engine ──────────────────────────────────────────────────────────────
 let audioCtx = null, masterGain = null;
-let trackGains = [], trackFxIns = [], trackFxChains = [];
+let trackGains = [], trackFxIns = [], trackFxChains = [], trackRefreshFns = [];
+let noiseBuffers = {};
 let schedulerTimer = null, playStartTime = 0;
 const scheduled = new Set();
 
@@ -719,6 +1156,17 @@ function setGritCurve(ws, amount) {
   ws.curve = curve;
 }
 
+function setBitCrushCurve(ws, bits) {
+  if (bits >= 16) { ws.curve = null; return; }
+  const n = 65536, levels = Math.pow(2, bits) - 1, step = 2 / levels;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = Math.round(x / step) * step;
+  }
+  ws.curve = curve;
+}
+
 // Full FX chain: fxIn → EQ → Grit → Delay → Reverb → tGain → master
 function buildTrackChain(actx, track, masterDest) {
   const tGain = actx.createGain(); tGain.gain.value = track.volume; tGain.connect(masterDest);
@@ -740,6 +1188,45 @@ function buildTrackChain(actx, track, masterDest) {
   const delayWet  = actx.createGain(); delayWet.gain.value = track.delay.mix;
   const delayMix  = actx.createGain(); delayMix.gain.value = 1;
 
+  // Telephone — 4th-order bandpass (400–3000 Hz) + subtle saturation
+  const teleHP  = actx.createBiquadFilter(); teleHP.type = 'highpass';  teleHP.frequency.value  = 400;  teleHP.Q.value  = 2.5;
+  const teleHP2 = actx.createBiquadFilter(); teleHP2.type = 'highpass'; teleHP2.frequency.value = 400;  teleHP2.Q.value = 2.5;
+  const teleLP  = actx.createBiquadFilter(); teleLP.type = 'lowpass';   teleLP.frequency.value  = 3000; teleLP.Q.value  = 2.5;
+  const teleLP2 = actx.createBiquadFilter(); teleLP2.type = 'lowpass';  teleLP2.frequency.value = 3000; teleLP2.Q.value = 2.5;
+  const teleWS  = actx.createWaveShaper(); teleWS.oversample = '2x';
+  setGritCurve(teleWS, 0.35);
+  const teleDry = actx.createGain(); teleDry.gain.value = 1 - track.telephone.mix;
+  const teleWet = actx.createGain(); teleWet.gain.value = track.telephone.mix;
+  const teleMix = actx.createGain(); teleMix.gain.value = 1;
+
+  // Ring Modulator
+  const rmDry  = actx.createGain(); rmDry.gain.value  = 1 - track.ringmod.mix;
+  const rmWet  = actx.createGain(); rmWet.gain.value  = track.ringmod.mix;
+  const rmMix  = actx.createGain(); rmMix.gain.value  = 1;
+  const rmGain = actx.createGain(); rmGain.gain.value = 0;
+  const rmOsc  = actx.createOscillator(); rmOsc.type = 'sine';
+  rmOsc.frequency.value = track.ringmod.freq;
+  rmOsc.connect(rmGain.gain);
+  rmOsc.start();
+
+  // Bitcrusher
+  const bcDry = actx.createGain(); bcDry.gain.value = 1 - track.bitcrusher.mix;
+  const bcWS  = actx.createWaveShaper();
+  setBitCrushCurve(bcWS, track.bitcrusher.bits);
+  const bcWet = actx.createGain(); bcWet.gain.value = track.bitcrusher.mix;
+  const bcMix = actx.createGain(); bcMix.gain.value = 1;
+
+  // Chorus
+  const chorDry     = actx.createGain(); chorDry.gain.value = 1 - track.chorus.mix;
+  const chorDelay   = actx.createDelay(0.05); chorDelay.delayTime.value = 0.015;
+  const chorLFO     = actx.createOscillator(); chorLFO.type = 'sine';
+  chorLFO.frequency.value = track.chorus.rate;
+  const chorLFOGain = actx.createGain(); chorLFOGain.gain.value = track.chorus.depth * 0.010;
+  const chorWet     = actx.createGain(); chorWet.gain.value = track.chorus.mix;
+  const chorMix     = actx.createGain(); chorMix.gain.value = 1;
+  chorLFO.connect(chorLFOGain); chorLFOGain.connect(chorDelay.delayTime);
+  chorLFO.start();
+
   // Reverb
   const revDry = actx.createGain(); revDry.gain.value = 1 - track.reverb.mix;
   const conv   = actx.createConvolver();
@@ -749,13 +1236,52 @@ function buildTrackChain(actx, track, masterDest) {
   // Wire up
   const fxIn = actx.createGain();
   fxIn.connect(bassEQ); bassEQ.connect(trebleEQ); trebleEQ.connect(gritWS);
-  gritWS.connect(delayDry);   delayDry.connect(delayMix);
-  gritWS.connect(delayNode);  delayNode.connect(feedbackGain); feedbackGain.connect(delayNode);
+  gritWS.connect(teleDry);  teleDry.connect(teleMix);
+  gritWS.connect(teleHP);   teleHP.connect(teleHP2); teleHP2.connect(teleLP);
+  teleLP.connect(teleLP2);  teleLP2.connect(teleWS); teleWS.connect(teleWet); teleWet.connect(teleMix);
+  teleMix.connect(rmDry);    rmDry.connect(rmMix);
+  teleMix.connect(rmGain);   rmGain.connect(rmWet);  rmWet.connect(rmMix);
+  rmMix.connect(bcDry);   bcDry.connect(bcMix);
+  rmMix.connect(bcWS);    bcWS.connect(bcWet);  bcWet.connect(bcMix);
+  bcMix.connect(delayDry);  delayDry.connect(delayMix);
+  bcMix.connect(delayNode); delayNode.connect(feedbackGain); feedbackGain.connect(delayNode);
   delayNode.connect(delayWet); delayWet.connect(delayMix);
-  delayMix.connect(revDry);   revDry.connect(tGain);
-  delayMix.connect(conv);     conv.connect(revWet); revWet.connect(tGain);
+  delayMix.connect(chorDry);   chorDry.connect(chorMix);
+  delayMix.connect(chorDelay); chorDelay.connect(chorWet); chorWet.connect(chorMix);
+  chorMix.connect(revDry);   revDry.connect(tGain);
+  chorMix.connect(conv);     conv.connect(revWet); revWet.connect(tGain);
 
-  return { tGain, fxIn, bassEQ, trebleEQ, gritWS, delayNode, feedbackGain, delayDry, delayWet, conv, revDry, revWet };
+  return { tGain, fxIn, bassEQ, trebleEQ, gritWS, teleHP, teleHP2, teleLP, teleLP2, teleWS, teleDry, teleWet, teleMix, rmDry, rmWet, rmMix, rmGain, rmOsc, bcDry, bcWS, bcWet, bcMix, delayNode, feedbackGain, delayDry, delayWet, chorDry, chorDelay, chorLFO, chorLFOGain, chorWet, chorMix, conv, revDry, revWet };
+}
+
+function buildNoiseBuffers(actx) {
+  const sr = actx.sampleRate, len = sr * 2;
+
+  const wBuf = actx.createBuffer(1, len, sr);
+  const wd = wBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) wd[i] = (Math.random() * 2 - 1) * 0.5;
+
+  const pBuf = actx.createBuffer(1, len, sr);
+  const pd = pBuf.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.96900*b2+w*0.1538520;
+    b3=0.86650*b3+w*0.3104856; b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+    pd[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
+  }
+
+  const brBuf = actx.createBuffer(1, len, sr);
+  const brd = brBuf.getChannelData(0);
+  let last=0, dcIn=0, dcOut=0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    last = (last + 0.02*w) / 1.02;
+    const s = last * 3.5;
+    const dc = s - dcIn + 0.995*dcOut; dcIn = s; dcOut = dc; brd[i] = dc;
+  }
+
+  return { 'noise-white': wBuf, 'noise-pink': pBuf, 'noise-brown': brBuf };
 }
 
 function ensureAudio() {
@@ -769,6 +1295,7 @@ function ensureAudio() {
     trackFxIns.push(chain.fxIn);
     trackFxChains.push(chain);
   });
+  noiseBuffers = buildNoiseBuffers(audioCtx);
 }
 
 function applyFxParams(ti) {
@@ -787,15 +1314,66 @@ function applyFxParams(ti) {
   fx.revWet.gain.setTargetAtTime(track.reverb.mix * 0.8,     now, 0.05);
   if (track.reverb.mix > 0.01)
     fx.conv.buffer = createReverbIR(audioCtx, track.reverb.roomSize, track.reverb.decay);
+  fx.chorDry.gain.setTargetAtTime(1 - track.chorus.mix,           now, 0.02);
+  fx.chorWet.gain.setTargetAtTime(track.chorus.mix,               now, 0.02);
+  fx.chorLFO.frequency.setTargetAtTime(track.chorus.rate,         now, 0.02);
+  fx.chorLFOGain.gain.setTargetAtTime(track.chorus.depth * 0.010, now, 0.02);
+  fx.teleDry.gain.setTargetAtTime(1 - track.telephone.mix, now, 0.02);
+  fx.teleWet.gain.setTargetAtTime(track.telephone.mix,     now, 0.02);
+  fx.rmDry.gain.setTargetAtTime(1 - track.ringmod.mix, now, 0.02);
+  fx.rmWet.gain.setTargetAtTime(track.ringmod.mix,     now, 0.02);
+  fx.rmOsc.frequency.setTargetAtTime(track.ringmod.freq, now, 0.02);
+  fx.bcDry.gain.setTargetAtTime(1 - track.bitcrusher.mix, now, 0.02);
+  fx.bcWet.gain.setTargetAtTime(track.bitcrusher.mix,     now, 0.02);
+  setBitCrushCurve(fx.bcWS, track.bitcrusher.bits);
+}
+
+function extractPreset(track) {
+  const FIELDS = ['waveform','attack','decay','sustain','release','volume'];
+  const OBJS   = ['sub','vibrato','tremolo','chorus','telephone','ringmod','bitcrusher','eq','grit','delay','reverb'];
+  const out = {};
+  FIELDS.forEach(f => { out[f] = track[f]; });
+  OBJS.forEach(f   => { out[f] = { ...track[f] }; });
+  return out;
+}
+function flashChip(btn) {
+  btn.classList.add('flash');
+  setTimeout(() => btn.classList.remove('flash'), 600);
+}
+function applyPreset(ti, presetIdx) {
+  const preset = getPresets()[presetIdx];
+  const track  = state.tracks[ti];
+  const FIELDS = ['waveform','attack','decay','sustain','release','volume'];
+  const OBJS   = ['sub','vibrato','tremolo','chorus','telephone','ringmod','bitcrusher','eq','grit','delay','reverb'];
+  FIELDS.forEach(f => { track[f] = preset[f]; });
+  OBJS.forEach(f   => { track[f] = { ...preset[f] }; });
+  if (trackGains[ti]) trackGains[ti].gain.value = track.volume;
+  if (trackRefreshFns[ti]) trackRefreshFns[ti]();
+  applyFxParams(ti);
 }
 
 const PEAK_GAIN = 0.22;
 
-function scheduleEnvelope(env, t, dur, peakGain = PEAK_GAIN) {
-  const A    = state.attack  / 1000;
-  const D    = state.decay   / 1000;
-  const S    = state.sustain;
-  const R    = state.release / 1000;
+// Per-waveform loudness compensation.
+// Square RMS = 1.0 vs sine RMS = 0.707 → already 3 dB louder, plus perceived brightness adds more.
+// Noise buffers are amplitude-scaled to ≈0.5 so need a boost to match oscillators.
+const WAVEFORM_GAIN = {
+  'sine':        1.00,
+  'square':      0.55,
+  'triangle':    1.10,
+  'sawtooth':    0.75,
+  'pad':         0.90,
+  'noise-white': 1.60,
+  'noise-pink':  1.60,
+  'noise-brown': 1.30,
+};
+function waveformGain(w) { return WAVEFORM_GAIN[w] ?? 1.0; }
+
+function scheduleEnvelope(env, t, dur, peakGain = PEAK_GAIN, track = state.tracks[state.activeTrack]) {
+  const A    = track.attack  / 1000;
+  const D    = track.decay   / 1000;
+  const S    = track.sustain;
+  const R    = track.release / 1000;
   const tEnd = t + dur;
   const tA   = t + A;
   const tD   = tA + D;
@@ -816,16 +1394,90 @@ function scheduleEnvelope(env, t, dur, peakGain = PEAK_GAIN) {
   return tEnd + R + 0.01;
 }
 
-function fireNote(note, t, destGain) {
-  const dur       = note.duration * secPerBeat();
-  const velGain   = PEAK_GAIN * ((note.velocity ?? 100) / 127);
-  const osc = audioCtx.createOscillator();
-  const env = audioCtx.createGain();
-  osc.type = state.waveform;
-  osc.frequency.value = midiToHz(note.pitch);
-  osc.connect(env); env.connect(destGain);
-  const stopAt = scheduleEnvelope(env, t, dur, velGain);
-  osc.start(t); osc.stop(stopAt);
+function fireNoteWith(actx, noiseBufs, note, t, destGain, track) {
+  const dur     = note.duration * secPerBeat();
+  const velGain = PEAK_GAIN * ((note.velocity ?? 100) / 127) * waveformGain(track.waveform);
+  const env  = actx.createGain();
+  const trem = actx.createGain();
+  env.connect(trem); trem.connect(destGain);
+
+  if (track.tremolo.depth > 0) {
+    const lfo    = actx.createOscillator();
+    const lfoAmp = actx.createGain();
+    const depth  = track.tremolo.depth;
+    const endT   = t + dur + (track.release / 1000) + 0.1;
+    lfo.type = 'sine';
+    lfo.frequency.value = track.tremolo.rate;
+    lfoAmp.gain.value = depth * 0.5;
+    trem.gain.setValueAtTime(1 - depth * 0.5, t);
+    lfo.connect(lfoAmp); lfoAmp.connect(trem.gain);
+    lfo.start(t); lfo.stop(endT);
+  }
+
+  function addVibrato(oscs, stopAt) {
+    if (track.vibrato.depth <= 0) return;
+    const vLFO  = actx.createOscillator();
+    const vGain = actx.createGain();
+    vLFO.type = 'sine';
+    vLFO.frequency.value = track.vibrato.rate;
+    vGain.gain.value = track.vibrato.depth * 100;
+    vLFO.connect(vGain);
+    oscs.forEach(osc => vGain.connect(osc.detune));
+    vLFO.start(t); vLFO.stop(stopAt);
+  }
+
+  if (track.waveform.startsWith('noise-')) {
+    const src = actx.createBufferSource();
+    src.buffer = noiseBufs[track.waveform];
+    src.loop = true;
+    src.connect(env);
+    const stopAt = scheduleEnvelope(env, t, dur, velGain, track);
+    src.start(t); src.stop(stopAt);
+
+  } else if (track.waveform === 'pad') {
+    const mix = actx.createGain();
+    mix.gain.value = 0.2;
+    mix.connect(env);
+    const stopAt = t + dur + (track.release / 1000) + 0.1;
+    const oscs = [-2,-1,0,1,2].map((d, i) => {
+      const osc = actx.createOscillator();
+      const pan = actx.createStereoPanner();
+      osc.type = 'sawtooth';
+      osc.frequency.value = midiToHz(note.pitch);
+      osc.detune.value = d * 15;
+      pan.pan.value = (i - 2) * 0.18;
+      osc.connect(pan); pan.connect(mix);
+      osc.start(t); osc.stop(stopAt);
+      return osc;
+    });
+    scheduleEnvelope(env, t, dur, velGain, track);
+    addVibrato(oscs, stopAt);
+
+  } else {
+    const osc = actx.createOscillator();
+    osc.type = track.waveform;
+    osc.frequency.value = midiToHz(note.pitch);
+    osc.connect(env);
+    const stopAt = scheduleEnvelope(env, t, dur, velGain, track);
+    osc.start(t); osc.stop(stopAt);
+    addVibrato([osc], stopAt);
+  }
+
+  if (track.sub.amount > 0) {
+    const subOsc  = actx.createOscillator();
+    const subFilt = actx.createBiquadFilter();
+    const subEnv  = actx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.value = midiToHz(note.pitch) / Math.pow(2, track.sub.octave);
+    subFilt.type = 'lowpass'; subFilt.frequency.value = 130; subFilt.Q.value = 0.5;
+    subOsc.connect(subFilt); subFilt.connect(subEnv); subEnv.connect(trem);
+    const stopAt = scheduleEnvelope(subEnv, t, dur, velGain * track.sub.amount * 0.85, track);
+    subOsc.start(t); subOsc.stop(stopAt);
+  }
+}
+
+function fireNote(note, t, destGain, track) {
+  fireNoteWith(audioCtx, noiseBuffers, note, t, destGain, track);
 }
 
 const AHEAD = 0.12;
@@ -854,7 +1506,7 @@ function tick() {
         const t = playStartTime + li * patSec + n.start * secPerBeat();
         const k = `${ti}:${ni}:${li}`;
         if (!scheduled.has(k) && t >= now - 0.001 && t < now + AHEAD) {
-          scheduled.add(k); fireNote(n, t, trackFxIns[ti]);
+          scheduled.add(k); fireNote(n, t, trackFxIns[ti], track);
         }
       });
     });
@@ -871,6 +1523,7 @@ async function startPlay() {
   schedulerTimer = setInterval(tick, 25);
   document.getElementById('playBtn').classList.add('active');
   requestAnimationFrame(animLoop);
+  syncTrackControls();
 }
 
 function stopPlay() {
@@ -879,6 +1532,7 @@ function stopPlay() {
   clearInterval(schedulerTimer); schedulerTimer = null;
   document.getElementById('playBtn').classList.remove('active');
   drawAllTracks();
+  syncTrackControls();
 }
 
 // ── Mouse interaction ─────────────────────────────────────────────────────────
@@ -898,15 +1552,14 @@ function addTrackEvents(ti) {
     const rowH = state.tracks[ti].rowH;
 
     // Piano key preview
-    if (x < KEYS_W && y >= RULER_H) {
-      const row = Math.floor((y - RULER_H) / rowH);
+    if (x < KEYS_W) {
+      const row = Math.floor(y / rowH);
       if (row >= 0 && row < NUM_ROWS) previewNote(rowToPitch(row));
       return;
     }
-    if (x < KEYS_W || y < RULER_H) return;
 
     const col = Math.floor((x - KEYS_W) / colWidth());
-    const row = Math.floor((y - RULER_H) / rowH);
+    const row = Math.floor(y / rowH);
     if (col < 0 || col >= numCols() || row < 0 || row >= NUM_ROWS) return;
 
     const pitch  = rowToPitch(row);
@@ -927,7 +1580,42 @@ function addTrackEvents(ti) {
   });
 
   canvas.addEventListener('mousemove', e => {
-    if (!drag || !(e.buttons & 1)) { drag = null; return; }
+    if (!(e.buttons & 1)) {
+      drag = null;
+      const [x, y] = relXY(e);
+      const rowH = state.tracks[ti].rowH;
+      if (x < KEYS_W) {
+        canvas.style.cursor = 'pointer';
+        const row = Math.floor(y / rowH);
+        const newRow = (row >= 0 && row < NUM_ROWS) ? row : -1;
+        if (newRow !== (trackEls[ti].hoverRow ?? -1)) {
+          trackEls[ti].hoverRow = newRow;
+          drawTrack(ti);
+        }
+      } else {
+        if ((trackEls[ti].hoverRow ?? -1) !== -1) {
+          trackEls[ti].hoverRow = -1;
+          drawTrack(ti);
+        }
+        if (x >= KEYS_W) {
+          const col = Math.floor((x - KEYS_W) / colWidth());
+          const row = Math.floor(y / rowH);
+          if (col >= 0 && col < numCols() && row >= 0 && row < NUM_ROWS) {
+            const pitch = rowToPitch(row);
+            const beat  = col * cellBeats();
+            const onNote = state.tracks[ti].notes.some(
+              n => n.pitch === pitch && beat >= n.start && beat < n.start + n.duration);
+            canvas.style.cursor = onNote ? 'pointer' : 'crosshair';
+          } else {
+            canvas.style.cursor = 'crosshair';
+          }
+        } else {
+          canvas.style.cursor = 'crosshair';
+        }
+      }
+      return;
+    }
+    if (!drag) return;
 
     if (drag.type === 'place') {
       const [x] = relXY(e);
@@ -953,7 +1641,14 @@ function addTrackEvents(ti) {
     }
     drag = null;
   });
-  canvas.addEventListener('mouseleave', () => { drag = null; });
+  canvas.addEventListener('mouseleave', () => {
+    drag = null;
+    canvas.style.cursor = 'crosshair';
+    if ((trackEls[ti].hoverRow ?? -1) !== -1) {
+      trackEls[ti].hoverRow = -1;
+      drawTrack(ti);
+    }
+  });
 }
 
 function previewNote(pitch) {
@@ -962,7 +1657,8 @@ function previewNote(pitch) {
   const t   = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
   const env = audioCtx.createGain();
-  osc.type = state.waveform; osc.frequency.value = midiToHz(pitch);
+  const activeTrack = state.tracks[state.activeTrack];
+  osc.type = activeTrack.waveform; osc.frequency.value = midiToHz(pitch);
   osc.connect(env); env.connect(masterGain);
   env.gain.setValueAtTime(0.4, t);
   env.gain.linearRampToValueAtTime(0, t + 0.5);
@@ -999,24 +1695,20 @@ async function exportAudio() {
       t.reverb.mix > 0 ? 0.3 + t.reverb.roomSize * 4.7 : 0));
     const delayTail = Math.max(0, ...state.tracks.map(t =>
       t.delay.mix > 0 ? (t.delay.time / 1000) * 6 : 0));
-    const tail = state.release / 1000 + 0.1 + Math.max(reverbTail, delayTail);
+    const releaseTail = Math.max(...state.tracks.map(t => t.release / 1000));
+    const tail = releaseTail + 0.1 + Math.max(reverbTail, delayTail);
     const totalSec = patternSec() + tail;
-    const offCtx   = new OfflineAudioContext(1, Math.ceil(SR * totalSec), SR);
-    const mixGain  = buildOutputChain(offCtx, offCtx.destination);
-    const anySolo  = state.tracks.some(t => t.solo);
+    const offCtx      = new OfflineAudioContext(1, Math.ceil(SR * totalSec), SR);
+    const mixGain     = buildOutputChain(offCtx, offCtx.destination);
+    const offNoiseBufs = buildNoiseBuffers(offCtx);
+    const anySolo     = state.tracks.some(t => t.solo);
 
     state.tracks.forEach((track) => {
       if (track.mute || (anySolo && !track.solo) || track.notes.length === 0) return;
-      const { tGain, fxIn } = buildTrackChain(offCtx, track, mixGain);
+      const { fxIn } = buildTrackChain(offCtx, track, mixGain);
       track.notes.forEach(note => {
-        const t   = note.start * secPerBeat();
-        const dur = note.duration * secPerBeat();
-        const osc = offCtx.createOscillator();
-        const env = offCtx.createGain();
-        osc.type = state.waveform; osc.frequency.value = midiToHz(note.pitch);
-        osc.connect(env); env.connect(fxIn);
-        const stopAt = scheduleEnvelope(env, t, dur, PEAK_GAIN * ((note.velocity ?? 100) / 127));
-        osc.start(t); osc.stop(stopAt);
+        const t = note.start * secPerBeat();
+        fireNoteWith(offCtx, offNoiseBufs, note, t, fxIn, track);
       });
     });
 
@@ -1034,14 +1726,6 @@ async function exportAudio() {
 }
 
 // ── Transport bindings ────────────────────────────────────────────────────────
-document.querySelectorAll('.wave-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    state.waveform = btn.dataset.wave;
-    document.querySelectorAll('.wave-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  });
-});
-
 document.getElementById('playBtn').addEventListener('click', () => {
   if (state.playing) stopPlay(); else startPlay();
 });
@@ -1051,23 +1735,6 @@ document.getElementById('bpmSlider').addEventListener('input', e => {
   state.bpm = +e.target.value;
   document.getElementById('bpmVal').textContent = state.bpm;
   if (state.playing) { stopPlay(); startPlay(); }
-});
-
-document.getElementById('attack').addEventListener('input', e => {
-  state.attack = +e.target.value;
-  document.getElementById('attack-val').textContent = state.attack + 'ms';
-});
-document.getElementById('decay').addEventListener('input', e => {
-  state.decay = +e.target.value;
-  document.getElementById('decay-val').textContent = state.decay + 'ms';
-});
-document.getElementById('sustain').addEventListener('input', e => {
-  state.sustain = +e.target.value;
-  document.getElementById('sustain-val').textContent = state.sustain.toFixed(2);
-});
-document.getElementById('release').addEventListener('input', e => {
-  state.release = +e.target.value;
-  document.getElementById('release-val').textContent = state.release + 'ms';
 });
 
 document.getElementById('barsSelect').addEventListener('change', e => {
@@ -1100,12 +1767,11 @@ document.getElementById('clearBtn').addEventListener('click', () => {
 });
 
 document.getElementById('exportBtn').addEventListener('click', exportAudio);
+document.getElementById('addTrackBtn').addEventListener('click', addTrack);
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
-buildTrackUI();
-resizeAll();
-initScroll();
-drawAllTracks();
+rebuildTracksUI();
 </script>
+<div id="toast"></div>
 </body>
 </html>
