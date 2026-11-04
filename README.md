@@ -1,222 +1,240 @@
-# DAW — Browser Piano Roll Synthesizer
+# Browser DAW
 
-A fully browser-based multi-track piano roll and synthesizer. No build step, no server, no dependencies — open `index.html` and play.
+This repository contains a browser-based digital audio workstation (DAW). The DAW is a piano roll sequencer and synthesizer. The DAW runs in a web browser. The DAW does not need a server, a build step, or external libraries.
 
-## Running
+## How To Start The DAW
+
+Do one of these steps:
+
+- Open the file `index.html` in a web browser.
+- On Windows, run this command in the project folder:
 
 ```
-start index.html   # Windows
-open index.html    # macOS
+start index.html
 ```
 
-Or just double-click `index.html`. Everything runs in the browser via the Web Audio API.
+- On macOS, run this command in the project folder:
 
----
+```
+open index.html
+```
 
-## What It Is
+## What The DAW Does
 
-A DAW-style sequencer with up to 3 independent tracks, each with its own waveform, ADSR envelope, sub-oscillator, modulation, and a full signal-chain FX strip. You draw notes on a piano roll canvas, set BPM and loop length, and press Play.
+The DAW gives you up to three tracks. Each track has its own waveform, envelope, sub-oscillator, modulation, and effects chain.
 
----
+You add notes to a track with the piano roll. The piano roll is a grid. Each column in the grid is a time step. Each row in the grid is a pitch.
 
-## Interface Overview
+You set the tempo and the pattern length. You press Play to hear the pattern.
 
-### Transport Bar (top)
-| Control | Function |
-|---------|----------|
-| Play / Stop | Start and stop playback |
-| BPM slider | Sets tempo (40–220 BPM) |
-| Bars selector | Pattern length (1–8 bars) |
-| Loop button | Toggles loop mode |
-| Resolution | Grid cell size (1/4 → 1/32 note) |
-| Zoom | Horizontal zoom of the piano roll |
-| + Track | Adds a new track (max 3) |
-| Export WAV | Renders the full mix offline and downloads a `.wav` |
+## Transport Bar
 
-### Track Head (left panel per track)
-Click anywhere in the track head to open/close the FX panel for that track.
+The transport bar is at the top of the screen. The transport bar has these controls.
 
 | Control | Function |
-|---------|----------|
-| Track name | Display only |
-| × | Remove track |
-| Waveform grid | Choose instrument type (see Instruments) |
-| **FX** (gold) | Toggle the FX + Preset panel |
-| M | Mute track |
-| S | Solo track |
-| Dupe | Clone the track (settings + notes) |
-| Copy | Copy notes to clipboard |
-| Paste | Paste notes from clipboard |
-| Vol slider | Per-track output volume |
+|---|---|
+| Play / Stop | Starts and stops playback. |
+| BPM slider | Sets the tempo. The range is 40 to 220 beats per minute. |
+| Bars selector | Sets the pattern length. The range is 1 to 8 bars. |
+| Loop button | Turns loop mode on or off. |
+| Resolution | Sets the grid step size. The range is a quarter note to a 32nd note. |
+| Zoom | Sets the horizontal zoom level of the piano roll. |
+| Clear | Removes all notes from the active track. |
+| + Track | Adds a new track. The maximum is 3 tracks. |
+| Export WAV | Renders the full mix and saves it as a WAV file. |
+| Save / Load | Opens the manual save slots. See the section "Session Data" in this document. |
 
-### Piano Roll (canvas area)
-- **Click** an empty cell to place a note
-- **Click** an existing note to remove it
-- **Click + drag right** to extend note duration
-- **Click + drag down** on a note to reduce velocity (fill level shows intensity)
-- Pitch increases upward; rows are labeled on the piano keyboard on the left
-- The ruler at the top shows beat/bar positions and scrolls in sync
+## Track Panel
 
----
+Each track has a track panel on the left side of the track row. Click the track panel to open or close the effects panel for that track.
 
-## Instruments
+| Control | Function |
+|---|---|
+| Track name | Shows the track name. You cannot edit this field. |
+| × | Removes the track. |
+| Waveform grid | Selects the instrument type for the track. See the section "Instrument Types" in this document. |
+| FX button | Opens or closes the effects and preset panel. |
+| M | Mutes the track. |
+| S | Solos the track. |
+| Dupe | Copies the track. The copy includes all settings and notes. |
+| Copy | Copies the notes in the track to the clipboard. |
+| Paste | Pastes notes from the clipboard into the track. |
+| Vol slider | Sets the output volume of the track. |
 
-Each track independently selects one of 8 instrument types:
+## Piano Roll Controls
 
-| Button | Type | Character |
-|--------|------|-----------|
-| Sin | Sine oscillator | Pure, smooth |
-| Sqr | Square oscillator | Hollow, buzzy |
-| Tri | Triangle oscillator | Soft, flute-like |
-| Saw | Sawtooth oscillator | Bright, aggressive |
-| Pad | 5 detuned sawtooths with stereo spread | Lush, wide chords |
-| Wht | White noise (ADSR gated) | Full-spectrum hiss |
-| Pnk | Pink noise (ADSR gated) | Warmer, natural hiss |
-| Brn | Brown noise (ADSR gated) | Deep, rumbling hiss |
+Do these actions on the piano roll grid:
 
----
+- Click an empty cell to add a note.
+- Click a note to remove the note.
+- Click a note and drag right to make the note longer.
+- Click a note and drag down to lower the note velocity. The fill level of the note shows the velocity.
 
-## FX Panel
+A higher row shows a higher pitch. The piano keyboard on the left side of the grid shows the pitch of each row. The ruler at the top of the grid shows the beat and bar positions.
 
-Click the gold **FX** button (or anywhere in the track head) to open the FX panel. It has two rows:
+## Instrument Types
 
-### Row 1 — Synthesis
-Controls for the sound source itself.
+Each track uses one of these instrument types.
 
-| Block | Parameters |
-|-------|-----------|
-| **Synth** | Attack, Decay, Sustain, Release (ADSR envelope); Sub Bass amount + octave (−1/−2) |
-| **Vibrato** | Rate (Hz), Depth — LFO on pitch |
-| **Tremolo** | Rate (Hz), Depth — LFO on amplitude |
+| Button | Instrument Type | Sound |
+|---|---|---|
+| Sin | Sine oscillator | A pure, smooth tone. |
+| Sqr | Square oscillator | A hollow, buzzy tone. |
+| Tri | Triangle oscillator | A soft tone, similar to a flute. |
+| Saw | Sawtooth oscillator | A bright, sharp tone. |
+| Pad | Five detuned sawtooth oscillators with stereo spread | A wide, full chord sound. |
+| Wht | White noise with an envelope | A full-spectrum hiss. |
+| Pnk | Pink noise with an envelope | A warmer hiss. |
+| Brn | Brown noise with an envelope | A deep, low hiss. |
 
-### Row 2 — FX Chain
-Effects applied in signal-chain order, left to right.
+## Effects Panel
 
-| Block | Parameters | Character |
-|-------|-----------|-----------|
-| **EQ** | Bass (±12 dB), Treble (±12 dB) | Tone shaping |
-| **Grit** | Amount — waveshaper distortion | Crunch and harmonics |
-| **Telephone** | Mix — bandpass 400–3000 Hz + subtle saturation | Phone / walkie-talkie |
-| **Ring Mod** | Freq (0–2000 Hz), Mix — carrier × signal multiplication | Metallic / robotic |
-| **Bitcrusher** | Bits (4–16), Mix — stepped WaveShaper quantisation | Lo-fi digital crunch |
-| **Delay** | Mix, Time (20–800 ms), Feedback | Echo / tape delay |
-| **Chorus** | Mix, Rate (Hz), Depth — LFO-modulated delay | Width and shimmer |
-| **Reverb** | Mix, Room size, Decay — Schroeder convolution | Space and tail |
+Click the FX button to open the effects panel. The effects panel has two rows.
 
-The FX panel wraps to additional rows on smaller screens — no horizontal scrollbar.
+### Row 1: Synthesis Controls
 
----
+These controls change the sound source.
+
+| Control Group | Parameters |
+|---|---|
+| Synth | Attack, Decay, Sustain, Release. Also Sub Bass amount and octave, −1 or −2. |
+| Vibrato | Rate in Hz, and Depth. Vibrato modulates pitch. |
+| Tremolo | Rate in Hz, and Depth. Tremolo modulates amplitude. |
+
+### Row 2: Effects Chain
+
+The DAW applies these effects in order, from left to right.
+
+| Effect | Parameters | Sound |
+|---|---|---|
+| EQ | Bass and Treble, each ±12 dB. | Changes the tone of the sound. |
+| Grit | Amount. | Adds distortion. |
+| Telephone | Mix. | Makes the sound similar to a telephone or a radio. |
+| Ring Mod | Frequency, 0 to 2000 Hz, and Mix. | Adds a metallic, robotic sound. |
+| Bitcrusher | Bits, 4 to 16, and Mix. | Adds a low-fidelity, digital sound. |
+| Delay | Mix, Time in milliseconds, and Feedback. | Adds an echo. |
+| Chorus | Mix, Rate in Hz, and Depth. | Adds width and shimmer to the sound. |
+| Reverb | Mix, Room size, and Decay. | Adds space and a tail to the sound. |
+
+On a small screen, the effects panel moves controls to new rows. The effects panel does not use a horizontal scroll bar.
 
 ## Preset System
 
-When the FX panel is open, a **Preset** bar appears below the FX button. Five named preset chips load a complete instrument + FX configuration into the track.
+When the effects panel is open, a preset bar appears below the FX button. The preset bar has five preset buttons. Each preset button loads an instrument type and an effects configuration into the track.
 
-| Preset | Waveform | Character |
-|--------|----------|-----------|
-| Clean Sine | Sine | Pure, no effects |
-| Warm Pad | Pad | Slow attack, chorus + reverb |
-| Punchy Sub | Sawtooth | Heavy sub bass, slight grit |
-| Lo-Fi Noise | Brown noise | Bitcrusher + telephone, quiet |
-| Tape Bell | Sine | Long decay, vibrato + reverb |
+| Preset Name | Instrument Type | Description |
+|---|---|---|
+| Clean Sine | Sine | No effects. |
+| Warm Pad | Pad | A slow attack. Chorus and reverb are active. |
+| Punchy Sub | Sawtooth | A strong sub bass. A small amount of grit. |
+| Lo-Fi Noise | Brown noise | Bitcrusher and telephone are active. The volume is low. |
+| Tape Bell | Sine | A long decay. Vibrato and reverb are active. |
 
-**Click** a chip to load it instantly. **Hold (~600 ms)** to overwrite that slot with the current track's settings. Presets persist across browser sessions via `localStorage`.
+Do one of these actions on a preset button:
 
----
+- Click the button to load the preset.
+- Press and hold the button for 600 milliseconds to save the current track settings to that preset.
 
-## Audio Architecture
+The browser stores presets in local storage. Presets remain after you close the browser.
+
+## Session Data
+
+The DAW saves your work in two ways.
+
+### Automatic Save
+
+The DAW saves the current session to local storage after each change. The DAW waits 500 milliseconds after a change before it saves. This delay prevents too many save operations. The DAW loads the last saved session automatically when you open the page. You do not need to do a manual action.
+
+### Manual Save Slots
+
+The DAW has three manual save slots. Do one of these actions:
+
+- Click Save to open the slot list. Click a slot to save the current session to that slot.
+- Click Load to open the slot list. Click a slot to load the session from that slot. The slot list shows the save date and time for each slot. An empty slot is disabled.
+
+Press Escape, or click outside the slot list, to close the slot list.
+
+The DAW stores session data as JSON data in local storage. The storage keys are `daw-session-0`, `daw-session-1`, and `daw-session-2`.
+
+## Audio Processing
 
 ### Scheduler
-Uses the Web Audio API lookahead pattern: a `setInterval` at 25 ms fires `tick()`, which schedules any note whose start time falls within the next 120 ms (`AHEAD`). Notes are never re-scheduled — a `Set` tracks scheduled note keys.
 
-### Per-note Audio Graph
+The DAW uses a lookahead scheduler. A timer runs every 25 milliseconds. On each timer tick, the DAW schedules notes with a start time within the next 120 milliseconds. The DAW tracks scheduled notes in a list. This list prevents the DAW from scheduling the same note two times.
+
+### Audio Signal Path For Each Note
+
 ```
-OscillatorNode (or NoiseBufferSource)
-  → GainNode (ADSR envelope)
-  → [Sub OscillatorNode → GainNode → LowpassFilter]
-  → trackFxIn
+Oscillator node or noise buffer source
+  -> Gain node (envelope)
+  -> Optional sub-oscillator path (oscillator -> gain -> lowpass filter)
+  -> Track effects input
 ```
 
-### FX Chain (per track)
+### Audio Signal Path For Each Track
+
 ```
-fxIn
-  → BassEQ → TrebleEQ          (EQ — peaking filters)
-  → GritWaveShaper              (Grit — soft-clip distortion)
-  → [Telephone dry/wet]         (bandpass + saturation)
-  → [Ring Mod dry/wet]          (carrier oscillator × signal)
-  → [Bitcrusher dry/wet]        (stepped WaveShaper)
-  → [Delay dry/wet + feedback]  (DelayNode)
-  → [Chorus dry/wet]            (LFO-modulated DelayNode)
-  → [Reverb dry/wet]            (ConvolverNode)
-  → trackGain
-  → masterGain → DynamicsCompressor → destination
+Track effects input
+  -> Bass EQ -> Treble EQ
+  -> Grit (distortion)
+  -> Telephone (optional)
+  -> Ring Mod (optional)
+  -> Bitcrusher (optional)
+  -> Delay (optional)
+  -> Chorus (optional)
+  -> Reverb (optional)
+  -> Track gain
+  -> Master gain -> Compressor -> Output
 ```
 
 ### Modulation
-- **Vibrato:** Per-note `OscillatorNode` LFO connected to the main oscillator's `detune` AudioParam
-- **Tremolo:** DC-biased amplitude LFO — `OscillatorNode` + offset `ConstantSourceNode` into a `GainNode`
-- **Sub Bass:** Second sine oscillator at −1 or −2 octaves, routed through a 130 Hz lowpass filter
 
----
+- Vibrato: an oscillator node modulates the detune parameter of the main oscillator.
+- Tremolo: an oscillator node and a constant source node modulate a gain node.
+- Sub Bass: a second sine oscillator plays one or two octaves below the main note. A lowpass filter at 130 Hz processes this signal.
 
-## Note Data Model
+## Note Data Format
+
+The DAW stores each note as an object with this format.
 
 ```js
 { pitch: 60, start: 0.25, duration: 0.5, velocity: 0.8 }
-// pitch:    MIDI number (36 = C2 … 83 = B5)
-// start:    beat position (1 beat = 1 quarter note; 0.25 = one 16th note cell)
-// duration: length in beats
-// velocity: 0.0–1.0, shown as fill level on the note rectangle
 ```
 
-`CELL_BEATS = 0.25` — one grid column = one 16th note.
+- `pitch`: a MIDI note number. The range is 36 to 83.
+- `start`: the start time of the note, in beats. One beat is one quarter note.
+- `duration`: the length of the note, in beats.
+- `velocity`: a number from 0.0 to 1.0. The note rectangle shows this value as a fill level.
 
----
+The grid step size is 0.25 beats. This value is a 16th note.
 
 ## File Structure
 
-Everything lives in a single file:
+The DAW code is in one file, `index.html`. This file has three main parts.
 
 ```
 index.html
-├── <style>      CSS design system (variables, layout, transport, canvas, FX strip)
-├── <body>       Transport bar → track rows (head + canvas + fx-header + presets + fx-strip)
-└── <script>
-    ├── Constants   KEYS_W, RULER_H, ROW_H, COL_W, PITCH_HI/LO, CELL_BEATS, TRACK_COLORS
-    ├── Presets     BUILT_IN_PRESETS, getPresets(), savePresets(), applyPreset()
-    ├── State       notes[], bpm, bars, playing, looping — per track in state.tracks[]
-    ├── Helpers     totalBeats(), numCols(), secPerBeat(), isBlackKey(), midiToHz()
-    ├── Canvas      resizeCanvas(), drawGrid(), drawNotes(), drawCursor(), drawAll()
-    ├── AnimLoop    animLoop() — requestAnimationFrame, active only during playback
-    ├── Audio       ensureAudio(), buildTrackChain(), fireNote(), tick(), startPlay(), stopPlay()
-    ├── UI          buildSingleTrackDOM(), rebuildTracksUI(), addTrackEvents()
-    ├── Transport   playBtn, stopBtn, bpmSlider, barsSelect, loopBtn, clearBtn, exportBtn
-    └── Boot        resizeCanvas(), drawAll()
+├── <style>   CSS rules for layout, the transport bar, the canvas, and the effects panel
+├── <body>    The transport bar and the track rows
+└── <script>  Constants, state, helper functions, canvas drawing, audio, and UI code
 ```
 
----
+## Project Status
 
-## Related Projects
+See `plan.md` for the full development roadmap.
 
-| Project | Path | Reusable components |
-|---------|------|---------------------|
-| Vocoder | `../Vocoder/index.html` | `encodeWAV`, `buildFilterBank`, `decodeAndResample`, reverb IR |
-| Voice-Mod | `../voice-mod/index.html` | `applyStatic` (bitcrusher source), `formantShift`, `applyChorus` |
-| Noise | `../Noise/app.js` | `NoiseProcessor` AudioWorklet, grit curve, LFO patterns |
+| Feature | Status |
+|---|---|
+| Session save and load | Complete |
+| Track transpose | Complete |
+| Vocoder instrument | Complete |
+| Second oscillator layer | Planned |
+| Formant shift | Planned |
+| Audio sample instrument | Planned |
+| Microphone recording | Planned |
+| Shareable pattern links | Planned |
+| Ambient track mode | Planned |
 
----
+## License
 
-## Roadmap Status
-
-See `plan.md` for the full roadmap. Summary of remaining planned work:
-
-| Phase | Feature | Status |
-|-------|---------|--------|
-| v7.2 | Session save & load (localStorage, 3 slots) | Planned |
-| v8.0 | Track transpose (±12 semitones) | Planned |
-| v8.1 | Vocoder instrument | Planned |
-| v8.2 | Second oscillator layer | Planned |
-| v8.3 | Formant shift | Planned |
-| v9.0 | Audio sample instrument (drag & drop) | Planned |
-| v9.1 | Microphone recording | Planned |
-| v10.0 | URL-shareable patterns | Planned |
-| v10.1 | Ambient track mode | Planned |
+This project has no license file. All rights are reserved by the project owner.
